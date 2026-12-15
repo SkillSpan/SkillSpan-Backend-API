@@ -8,5 +8,7 @@ return [
 
     'base_url' => env('GEMINI_BASE_URL'),
 
+    'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
+
     'request_timeout' => env('GEMINI_REQUEST_TIMEOUT', 30),
 ];

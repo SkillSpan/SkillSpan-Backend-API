@@ -76,6 +76,8 @@ class SkillEvidence extends Model
         'normalized_value',
         'reference',
         'description',
+        'ai_analysis',
+        'ai_analyzed_at',
         'evidence_date',
         'verification_status',
         'reviewer_id',
@@ -87,6 +89,8 @@ class SkillEvidence extends Model
 
     protected $casts = [
         'evidence_date' => 'date',
+        'ai_analysis' => 'array',
+        'ai_analyzed_at' => 'datetime',
     ];
 
     public function studentProfile()

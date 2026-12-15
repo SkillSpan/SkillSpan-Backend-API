@@ -39,5 +39,6 @@
         <env name="AUTH_COOKIE_EXPOSE_TOKEN" value="true"/>
 
         <env name="DATA_SCIENCE_ROADMAP_ENABLED" value="false"/>
+        <env name="GITHUB_ANALYSIS_ENABLED" value="false"/>
     </php>
 </phpunit>

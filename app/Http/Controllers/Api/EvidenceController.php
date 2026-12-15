@@ -8,14 +8,18 @@ use App\Http\Requests\ListEvidenceRequest;
 use App\Http\Requests\StoreEvidenceRequest;
 use App\Models\Skill;
 use App\Models\SkillEvidence;
+use App\Services\Evidence\GithubRepoAnalyzer;
 use App\Services\Skills\SkillEvaluationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class EvidenceController extends Controller
 {
     public function __construct(
-        private readonly SkillEvaluationService $skillEvaluationService
+        private readonly SkillEvaluationService $skillEvaluationService,
+        private readonly GithubRepoAnalyzer $githubRepoAnalyzer,
     ) {}
 
     public function store(StoreEvidenceRequest $request)
@@ -94,6 +98,20 @@ class EvidenceController extends Controller
                 $studentProfile,
                 $skill
             );
+        }
+
+        if ($evidenceType === SkillEvidence::TYPE_GITHUB_REPOSITORY && is_string($reference) && $reference !== '') {
+            try {
+                $this->githubRepoAnalyzer->analyzeAndStore($evidence, $reference);
+                $evidence->refresh();
+            } catch (Throwable $e) {
+                // The analysis is a bonus: a GitHub or Gemini outage must never
+                // stop the learner from submitting evidence.
+                Log::warning('Evidence GitHub analysis failed', [
+                    'evidence_id' => $evidence->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
 
         return response()->json([

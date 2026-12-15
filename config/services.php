@@ -194,4 +194,17 @@ return [
         'token' => env('SYSTEM_PULSE_TOKEN', ''),
     ],
 
+    // GitHub REST API used when a learner submits a repository as evidence.
+    // A token is optional: without one GitHub allows 60 requests per hour per
+    // IP; with a free personal token it is 5,000 per hour.
+    'github' => [
+        'token' => env('GITHUB_TOKEN'),
+        'timeout' => (int) env('GITHUB_TIMEOUT', 10),
+    ],
+
+    'github_analysis' => [
+        'enabled' => (bool) env('GITHUB_ANALYSIS_ENABLED', true),
+        'cache_ttl' => (int) env('GITHUB_ANALYSIS_CACHE_TTL', 86400),
+    ],
+
 ];
