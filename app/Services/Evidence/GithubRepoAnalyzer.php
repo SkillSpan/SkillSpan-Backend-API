@@ -213,7 +213,7 @@ class GithubRepoAnalyzer
         }
 
         $base = rtrim((string) (config('gemini.base_url') ?: self::GEMINI_API), '/');
-        $model = (string) (config('gemini.model') ?: 'gemini-2.0-flash');
+        $model = (string) (config('gemini.model') ?: 'gemini-3.5-flash-lite');
         $timeout = max(5, (int) config('gemini.request_timeout', 30));
 
         try {
@@ -234,7 +234,16 @@ class GithubRepoAnalyzer
                 return null;
             }
 
-            $text = (string) ($response->json('candidates.0.content.parts.0.text') ?? '');
+            $parts = (array) ($response->json('candidates.0.content.parts') ?? []);
+            $text = '';
+
+            foreach ($parts as $part) {
+                // Newer models may prepend a "thought" part; only the answer text counts.
+                if (is_array($part) && ($part['thought'] ?? false) !== true && is_string($part['text'] ?? null)) {
+                    $text .= $part['text'];
+                }
+            }
+
             $decoded = $this->decodeJson($text);
 
             return $decoded === null ? null : $this->normalize($decoded, $facts, 'ai');
