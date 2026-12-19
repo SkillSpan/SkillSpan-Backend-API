@@ -6,6 +6,7 @@ use App\Models\Organization;
 use App\Models\OrganizationMember;
 use App\Models\Role;
 use App\Models\StudentProfile;
+use App\Models\TalentVisibilityConsent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -384,6 +385,7 @@ class CompanyApiTest extends TestCase
             'consent_given' => true,
             'completeness_percent' => 80,
         ]);
+        TalentVisibilityConsent::create(['student_id' => $user->id, 'company_visible' => true, 'visible_sections' => ['profile'], 'consent_version' => config('talent.consent_version'), 'granted_at' => now()]);
 
         return $user;
     }

@@ -44,10 +44,13 @@ use App\Http\Controllers\Api\SelfReflectionController;
 use App\Http\Controllers\Api\SetupController;
 use App\Http\Controllers\Api\SkillMatchController;
 use App\Http\Controllers\Api\SkillsController;
+use App\Http\Controllers\Api\Sprint6RecommendationController;
 use App\Http\Controllers\Api\SubmissionController;
 use App\Http\Controllers\Api\SupportRequestController;
 use App\Http\Controllers\Api\SystemPulseController;
 use App\Http\Controllers\Api\TalentDiscoveryController;
+use App\Http\Controllers\Api\TalentInvitationController;
+use App\Http\Controllers\Api\TalentPrivacyController;
 use App\Http\Controllers\Api\TeamInvitationController;
 use Illuminate\Support\Facades\Route;
 
@@ -78,6 +81,10 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::middleware(['auth:sanctum', 'account.active', 'role:learner'])->prefix('profile')->group(function () {
+        Route::get('/me/talent-visibility', [TalentPrivacyController::class, 'visibility']);
+        Route::patch('/me/talent-visibility', [TalentPrivacyController::class, 'updateVisibility']);
+        Route::get('/me/contact-preferences', [TalentPrivacyController::class, 'preferences']);
+        Route::patch('/me/contact-preferences', [TalentPrivacyController::class, 'updatePreferences']);
         Route::post('/', [ProfileController::class, 'store']);
         Route::get('/', [ProfileController::class, 'show']);
         Route::put('/', [ProfileController::class, 'update']);
@@ -132,6 +139,9 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::middleware(['auth:sanctum', 'account.active', 'role:learner'])->group(function () {
+        Route::get('/talent/invitations/me', [TalentInvitationController::class, 'index']);
+        Route::get('/talent/invitations/{invitation}', [TalentInvitationController::class, 'show'])->whereNumber('invitation');
+        Route::post('/talent/invitations/{invitation}/response', [TalentInvitationController::class, 'respond'])->whereNumber('invitation');
         Route::get('/roadmap-actions/{action}/resources', [RoadmapLearningController::class, 'index']);
         Route::post('/roadmap-actions/{action}/start', [RoadmapLearningController::class, 'start'])->middleware('throttle:30,1');
         Route::patch('/roadmap-actions/{action}/progress', [RoadmapLearningController::class, 'progress'])->middleware('throttle:30,1');
@@ -151,6 +161,11 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/recommendations', [RecommendationController::class, 'index'])
             ->name('recommendations.index');
+        Route::get('/recommendations/saved', [Sprint6RecommendationController::class, 'saved']);
+        Route::get('/recommendations/hidden', [Sprint6RecommendationController::class, 'hidden']);
+        Route::get('/recommendations/{recommendation}/explanation', [Sprint6RecommendationController::class, 'explanation'])->whereNumber('recommendation');
+        Route::post('/recommendations/{recommendation}/events', [Sprint6RecommendationController::class, 'event'])->whereNumber('recommendation');
+        Route::post('/recommendations/{recommendation}/reports', [Sprint6RecommendationController::class, 'report'])->whereNumber('recommendation');
 
         Route::post('/projects/{project}/applications', [ApplicationController::class, 'store'])
             ->name('projects.applications.store')
@@ -431,9 +446,11 @@ Route::prefix('v1')->group(function () {
                 ->name('talent.candidates.notes.store');
             Route::post('/candidates/{student}/contact', [TalentEngagementController::class, 'storeContact'])
                 ->whereNumber('student')
+                ->middleware('throttle:10,1')
                 ->name('talent.candidates.contact');
 
             Route::post('/contact-all', [TalentEngagementController::class, 'storeContactAll'])
+                ->middleware('throttle:2,1')
                 ->name('talent.contact.all');
 
             Route::get('/{student}', [TalentDiscoveryController::class, 'show'])
@@ -445,6 +462,8 @@ Route::prefix('v1')->group(function () {
         ->group(function () {
             Route::get('/dashboard', [CompanyDashboardController::class, 'show'])
                 ->name('company.dashboard');
+            Route::get('/analytics/funnel', [TalentEngagementController::class, 'funnel'])
+                ->name('company.analytics.funnel');
 
             Route::get('/projects', [CompanyProjectController::class, 'index'])
                 ->name('company.projects.index');

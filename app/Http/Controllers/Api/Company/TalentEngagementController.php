@@ -390,6 +390,9 @@ class TalentEngagementController extends Controller
                 $request->user(),
                 $student,
                 (string) $request->validated()['message'],
+                $request->validated()['type'] ?? 'invite',
+                $request->validated()['project_id'] ?? null,
+                $request->header('Idempotency-Key'),
             );
         } catch (TalentException $e) {
             return $this->errorResponse($e->codeName, $e->getMessage(), $e->status, $requestId, $e->details);
@@ -406,6 +409,7 @@ class TalentEngagementController extends Controller
                 'candidate_name' => $contact->student?->name,
                 'message' => $contact->message,
                 'status' => $contact->status,
+                'type' => $contact->type,
                 'created_at' => $contact->created_at?->toIso8601String(),
             ],
             'request_id' => $requestId,

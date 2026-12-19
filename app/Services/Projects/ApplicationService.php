@@ -416,7 +416,7 @@ class ApplicationService
             );
         }
 
-        if ((int) $recommendation->candidate_id !== (int) $project->id) {
+        if ($recommendation->type !== 'project' || (int) $recommendation->candidate_id !== (int) $project->id) {
             throw new ApplicationException(
                 'The referenced recommendation does not point at this project.',
                 422,

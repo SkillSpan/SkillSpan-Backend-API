@@ -22,6 +22,7 @@ class TalentProfileResource extends JsonResource
             'completeness_percent' => $this['completeness_percent'] ?? 0,
             'visibility' => $this['visibility'] ?? null,
             'contactable' => $this['contactable'] ?? false,
+            'contact_allowed' => $this['contact_allowed'] ?? false,
             'readiness' => [
                 'score' => $this['readiness']['score'] ?? null,
                 'band' => $this['readiness']['band'] ?? null,
@@ -36,6 +37,7 @@ class TalentProfileResource extends JsonResource
             'skills' => $this['skills'] ?? [],
 
             'projects' => $this['projects'] ?? [],
+            'evidence' => $this['evidence'] ?? [],
 
             'evaluation' => [
                 'authorized' => $this['evaluation']['authorized'] ?? false,

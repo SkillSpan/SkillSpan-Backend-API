@@ -28,6 +28,13 @@ class Recommendation extends Model
         'eligibility_state',
         'matching_state',
         'generated_at',
+        'status',
+        'suppressed_until',
+        'expires_at',
+        'engine_rank',
+        'matched_skills',
+        'gaps',
+        'engine_configuration',
     ];
 
     protected $casts = [
@@ -36,6 +43,11 @@ class Recommendation extends Model
         'limiting_factors' => 'array',
         'skill_results' => 'array',
         'generated_at' => 'datetime',
+        'suppressed_until' => 'datetime',
+        'expires_at' => 'datetime',
+        'matched_skills' => 'array',
+        'gaps' => 'array',
+        'engine_configuration' => 'array',
     ];
 
     public function user()

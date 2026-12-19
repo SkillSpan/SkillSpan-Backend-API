@@ -6,7 +6,9 @@ use App\Models\Organization;
 use App\Models\OrganizationMember;
 use App\Models\Role;
 use App\Models\StudentProfile;
+use App\Models\TalentContactPreference;
 use App\Models\TalentContactRequest;
+use App\Models\TalentVisibilityConsent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -77,6 +79,11 @@ class LearnerMessagesTest extends TestCase
             'visibility' => $visibility,
             'consent_given' => $consent,
         ]);
+
+        if ($consent && $visibility === 'public') {
+            TalentVisibilityConsent::create(['student_id' => $user->id, 'company_visible' => true, 'visible_sections' => ['profile', 'project', 'evaluation', 'skill', 'achievement'], 'consent_version' => config('talent.consent_version'), 'granted_at' => now()]);
+            TalentContactPreference::create(['student_id' => $user->id, 'invitations_allowed' => true, 'messages_allowed' => true]);
+        }
 
         return $user->fresh();
     }

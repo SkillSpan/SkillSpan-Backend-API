@@ -8,6 +8,8 @@ class StoreTalentContactRequest extends ApiFormRequest
     {
         return [
             'message' => ['required', 'string', 'max:2000'],
+            'type' => ['sometimes', 'in:invite,message'],
+            'project_id' => ['sometimes', 'nullable', 'integer', 'exists:projects,id'],
         ];
     }
 

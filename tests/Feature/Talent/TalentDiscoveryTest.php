@@ -8,6 +8,7 @@ use App\Models\EvaluationDimensionScore;
 use App\Models\LearnerSkill;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
+use App\Models\ProfessionalRecordItem;
 use App\Models\Project;
 use App\Models\ProjectTeam;
 use App\Models\ProjectTeamMember;
@@ -18,6 +19,8 @@ use App\Models\RubricDimension;
 use App\Models\Skill;
 use App\Models\SkillEvidence;
 use App\Models\StudentProfile;
+use App\Models\TalentContactPreference;
+use App\Models\TalentVisibilityConsent;
 use App\Models\User;
 use App\Services\Talent\TalentDiscoveryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -97,6 +100,11 @@ class TalentDiscoveryTest extends TestCase
             'consent_given' => true,
             'completeness_percent' => 80,
         ], $profile));
+
+        if (($profile['consent_given'] ?? true) && in_array(($profile['visibility'] ?? 'public'), ['public', 'organization_only'], true)) {
+            TalentVisibilityConsent::create(['student_id' => $user->id, 'company_visible' => true, 'visible_sections' => ['profile', 'project', 'evaluation', 'skill', 'achievement'], 'consent_version' => config('talent.consent_version'), 'granted_at' => now()]);
+            TalentContactPreference::create(['student_id' => $user->id, 'invitations_allowed' => true, 'messages_allowed' => true]);
+        }
 
         if ($organization !== null) {
             OrganizationMember::forceCreate([
@@ -187,6 +195,18 @@ class TalentDiscoveryTest extends TestCase
             'assignment_state' => 'completed',
         ]);
 
+        ProfessionalRecordItem::create([
+            'student_profile_id' => $student->studentProfile->id,
+            'source_type' => 'project',
+            'source_id' => $project->id,
+            'item_type' => ProfessionalRecordItem::TYPE_PROJECT,
+            'title' => $project->title,
+            'supporting_reference' => '/projects/'.$project->id,
+            'visibility' => ProfessionalRecordItem::VISIBILITY_PUBLIC,
+            'status' => ProfessionalRecordItem::STATUS_ACTIVE,
+            'verification_state' => ProfessionalRecordItem::VERIFICATION_VERIFIED,
+        ]);
+
         $rubric = Rubric::forceCreate(['title' => 'Engineering Rubric', 'status' => 'published']);
 
         $dimension = RubricDimension::forceCreate([
@@ -215,6 +235,35 @@ class TalentDiscoveryTest extends TestCase
     public function test_a_guest_is_refused(): void
     {
         $this->getJson('/api/v1/talent')->assertStatus(401);
+    }
+
+    public function test_student_can_grant_and_withdraw_company_visibility_immediately(): void
+    {
+        $admin = $this->companyAdmin();
+        $student = $this->student('Private Student', ['visibility' => 'private']);
+
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/v1/talent')->assertJsonPath('meta.total', 0);
+
+        Sanctum::actingAs($student);
+        $this->patchJson('/api/v1/profile/me/talent-visibility', [
+            'company_visible' => true,
+            'visible_sections' => ['profile'],
+            'consent_version' => config('talent.consent_version'),
+            'consent_given' => true,
+        ])->assertOk()->assertJsonPath('data.company_visible', true);
+
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/v1/talent')->assertJsonPath('meta.total', 1);
+        $this->getJson('/api/v1/talent/'.$student->id)->assertOk()->assertJsonCount(0, 'data.skills');
+
+        Sanctum::actingAs($student);
+        $this->patchJson('/api/v1/profile/me/talent-visibility', ['company_visible' => false])
+            ->assertOk()->assertJsonPath('data.company_visible', false);
+
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/v1/talent')->assertJsonPath('meta.total', 0);
+        $this->getJson('/api/v1/talent/'.$student->id)->assertNotFound();
     }
 
     public function test_a_learner_cannot_reach_talent_discovery(): void
@@ -559,6 +608,25 @@ class TalentDiscoveryTest extends TestCase
             ->assertJsonPath('data.evaluation.criteria_scores.0.key', 'quality')
             ->assertJsonPath('data.evaluation.criteria_scores.0.score', 4.6)
             ->assertJsonPath('data.evaluation.evaluations_count', 1);
+    }
+
+    public function test_private_project_record_hides_project_details_from_company(): void
+    {
+        $admin = $this->companyAdmin();
+        $student = $this->student('Lena Kim');
+        $this->finalizedEvaluation($student, $admin, 4.5, 4.6);
+
+        ProfessionalRecordItem::query()
+            ->where('student_profile_id', $student->studentProfile->id)
+            ->where('item_type', ProfessionalRecordItem::TYPE_PROJECT)
+            ->update(['visibility' => ProfessionalRecordItem::VISIBILITY_PRIVATE]);
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/v1/talent/'.$student->id)
+            ->assertOk()
+            ->assertJsonPath('data.projects', [])
+            ->assertJsonPath('data.evidence', []);
     }
 
     public function test_the_detail_route_404s_for_a_student_the_caller_may_not_see(): void

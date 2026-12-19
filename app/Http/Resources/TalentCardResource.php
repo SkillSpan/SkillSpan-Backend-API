@@ -27,6 +27,10 @@ class TalentCardResource extends JsonResource
                 'band' => $this['readiness']['band'] ?? null,
             ],
             'top_skills' => $this['top_skills'] ?? [],
+            'rank' => $this['rank'] ?? null,
+            'match_score' => $this['match_score'] ?? null,
+            'freshness_at' => $this['freshness_at'] ?? null,
+            'rationale' => $this['rationale'] ?? null,
         ];
     }
 }
