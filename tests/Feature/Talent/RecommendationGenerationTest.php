@@ -7,6 +7,7 @@ use App\Models\CareerRoleSkill;
 use App\Models\LearnerSkill;
 use App\Models\LearningResource;
 use App\Models\Project;
+use App\Models\Recommendation;
 use App\Models\Role;
 use App\Models\Skill;
 use App\Models\StudentProfile;
@@ -100,7 +101,7 @@ class RecommendationGenerationTest extends TestCase
             ->assertJsonPath('data.0.item_id', $project->id)
             ->assertJsonPath('data.0.rank', 1)
             ->assertJsonPath('data.0.score_components.skill_match.contribution', 88.5);
-        $recommendation = \App\Models\Recommendation::where('candidate_type', 'project')->firstOrFail();
+        $recommendation = Recommendation::where('candidate_type', 'project')->firstOrFail();
         $this->getJson('/api/v1/recommendations/'.$recommendation->id.'/explanation')->assertOk()
             ->assertJsonPath('data.score_components.skill_match.contribution', 88.5);
         $this->getJson('/api/v1/recommendations?type=resource')->assertOk()

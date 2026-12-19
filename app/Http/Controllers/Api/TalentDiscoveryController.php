@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
 use App\Exceptions\IntelligenceException;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\TalentCardResource;
 use App\Http\Resources\TalentProfileResource;
-use App\Services\Talent\TalentDiscoveryService;
 use App\Services\Talent\CompanyCandidateRankingService;
+use App\Services\Talent\TalentDiscoveryService;
 use App\Traits\AuditsActions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

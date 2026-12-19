@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Talent;
 
-use App\Models\LearnerSkill;
 use App\Models\CareerRole;
+use App\Models\LearnerSkill;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
 use App\Models\ProfessionalRecordItem;
