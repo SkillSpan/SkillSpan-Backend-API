@@ -1,0 +1,36 @@
+# Sprint 6 intelligence integration
+
+Laravel calls the internal FastAPI service with `DATA_SCIENCE_SERVICE_URL` and
+`DATA_SCIENCE_SERVICE_TOKEN`. Enable the corresponding feature flags only after
+deploying the matching FastAPI `main` version and applying Laravel migrations.
+
+## Student recommendations
+
+Set `DATA_SCIENCE_RECOMMENDATIONS_ENABLED=true` after deploying
+`POST /api/v1/recommendations`. Laravel now validates and stores each result's
+`score_components`, and returns the components in recommendation cards and
+`GET /api/v1/recommendations/{id}/explanation`. A missing or inconsistent factor
+breakdown is treated as an intelligence service error rather than silently
+displaying an unsupported explanation.
+
+## Company candidate ranking
+
+Set `DATA_SCIENCE_COMPANY_RANKING_ENABLED=true` after deploying
+`POST /api/v1/company-candidate-ranking`. The existing company search route
+`GET /api/v1/talent` accepts optional `project_id=<company project ID>`.
+Without it, existing readiness/recent sorting remains. With it, Laravel ranks
+all matching discoverable candidates against that approved/open/active company
+project before pagination; `sort` is ignored in this mode. The response keeps
+the existing `data` and `meta` envelope and adds `match_score` and job-specific
+`rationale` to each row, plus `meta.ranking_version`. The frontend must pass
+`project_id` to request job-relevant ranking and add labels for factor keys
+`skill_match`, `verified_projects`, `readiness`, `availability_fit`.
+
+Laravel verifies organization ownership of the project, applies the existing
+talent search filters and current company visibility, sends only permitted
+verified evidence, and rechecks consent before returning a ranked candidate.
+The internal request contains no candidate names, emails, private evidence,
+notes, or protected attributes. A pool above 1000 matching candidates returns
+422 and should be narrowed with search filters. A disabled or unavailable
+intelligence service returns an explicit error; it does not present readiness
+ordering as a job-specific rank.

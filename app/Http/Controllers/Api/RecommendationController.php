@@ -22,6 +22,9 @@ class RecommendationController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        if ($request->has('type')) {
+            return app(Sprint6RecommendationController::class)->index($request);
+        }
         $requestId = (string) (
             $request->header('X-Request-ID') ?: Str::uuid()
         );

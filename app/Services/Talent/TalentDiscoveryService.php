@@ -5,10 +5,11 @@ namespace App\Services\Talent;
 use App\Models\CareerRole;
 use App\Models\Evaluation;
 use App\Models\LearnerSkill;
-use App\Models\MentorStudentConnection;
+use App\Models\ProfessionalRecordItem;
 use App\Models\ProjectTeam;
 use App\Models\ProjectTeamMember;
 use App\Models\ReadinessResult;
+use App\Models\Skill;
 use App\Models\SkillEvidence;
 use App\Models\StudentProfile;
 use App\Models\User;
@@ -39,18 +40,36 @@ class TalentDiscoveryService
     public function paginate(User $viewer, array $filters): LengthAwarePaginator
     {
         $profiles = $this->query($viewer, $filters)
-            ->with(['user', 'primaryCareerRole'])
+            ->with(['user', 'primaryCareerRole', 'talentConsent', 'talentContactPreference'])
             ->paginate($this->perPage($filters), ['*'], 'page', $this->page($filters));
 
         $skills = $this->skillsFor($profiles->getCollection());
 
         $profiles->setCollection(
             $profiles->getCollection()->map(
-                fn (StudentProfile $profile) => $this->card($profile, $skills)
+                fn (StudentProfile $profile, int $index) => $this->card($profile, $skills) + [
+                    'rank' => ($filters['sort'] ?? self::DEFAULT_SORT) === 'readiness' ? ($profiles->currentPage() - 1) * $profiles->perPage() + $index + 1 : null,
+                ]
             )
         );
 
         return $profiles;
+    }
+
+    public function rankingProfiles(User $viewer, array $filters): Collection
+    {
+        return $this->query($viewer, $filters)
+            ->with(['user', 'primaryCareerRole', 'talentConsent', 'talentContactPreference'])
+            ->limit(1001)->get();
+    }
+
+    public function rankingCards(Collection $profiles): Collection
+    {
+        $skills = $this->skillsFor($profiles);
+
+        return $profiles->mapWithKeys(fn (StudentProfile $profile) => [
+            (int) $profile->user_id => $this->card($profile, $skills),
+        ]);
     }
 
     public function visibleStudentIds(User $viewer): array
@@ -66,7 +85,7 @@ class TalentDiscoveryService
     public function profile(User $viewer, int $studentId): array
     {
         $profile = $this->query($viewer, [])
-            ->with(['user', 'primaryCareerRole'])
+            ->with(['user', 'primaryCareerRole', 'talentConsent', 'talentContactPreference'])
             ->where('student_profiles.user_id', $studentId)
             ->first();
 
@@ -76,15 +95,18 @@ class TalentDiscoveryService
 
         $skills = $this->skillsFor(collect([$profile]))->get($studentId, collect());
 
+        $sections = $profile->talentConsent?->visible_sections ?? [];
+
         return $this->identity($profile) + [
-            'bio' => $profile->bio,
-            'interests' => $profile->interests ?? [],
-            'academic_level' => $profile->academic_level,
-            'expected_graduation' => $profile->expected_graduation,
-            'graduation_status' => (bool) $profile->graduation_status,
-            'skills' => array_slice($skills->all(), 0, self::DETAIL_SKILL_LIMIT),
-            'projects' => $this->projects($profile),
-            'evaluation' => $this->evaluation($profile),
+            'bio' => in_array('profile', $sections, true) ? $profile->bio : null,
+            'interests' => in_array('profile', $sections, true) ? ($profile->interests ?? []) : [],
+            'academic_level' => in_array('profile', $sections, true) ? $profile->academic_level : null,
+            'expected_graduation' => in_array('profile', $sections, true) ? $profile->expected_graduation : null,
+            'graduation_status' => in_array('profile', $sections, true) ? (bool) $profile->graduation_status : null,
+            'skills' => in_array('skill', $sections, true) ? array_slice($skills->all(), 0, self::DETAIL_SKILL_LIMIT) : [],
+            'projects' => in_array('project', $sections, true) ? $this->projects($profile) : [],
+            'evaluation' => in_array('evaluation', $sections, true) ? $this->evaluation($profile) : null,
+            'evidence' => $this->permittedEvidence($profile, $sections),
         ];
     }
 
@@ -98,6 +120,11 @@ class TalentDiscoveryService
 
     public function filters(User $viewer): array
     {
+        $visibleProfileIds = $this->permittedQuery($viewer)->whereHas('talentConsent', fn (Builder $q) => $q->whereJsonContains('visible_sections', 'skill'))->select('student_profiles.id');
+        $skillIds = SkillEvidence::query()->whereIn('student_profile_id', $visibleProfileIds)
+            ->where('verification_status', 'verified')->distinct()->pluck('skill_id');
+        $skills = Skill::whereIn('id', $skillIds)->orderBy('name')->limit(100)->get(['id', 'name'])
+            ->map(fn (Skill $skill) => ['id' => $skill->id, 'name' => $skill->name])->all();
         $careerRoles = CareerRole::query()
             ->whereIn('id', function ($sub) use ($viewer) {
                 $sub->select('student_profiles.primary_career_role_id')
@@ -121,6 +148,14 @@ class TalentDiscoveryService
         return [
             'career_roles' => $careerRoles,
             'readiness_bands' => self::READINESS_BANDS,
+            'availability' => StudentProfile::query()->whereIn('id', $this->permittedQuery($viewer)->select('student_profiles.id'))
+                ->whereNotNull('availability')->distinct()->orderBy('availability')->pluck('availability')->all(),
+            'skills' => $skills,
+            'project_experience' => [
+                ['id' => 'verified', 'labels' => ['en' => 'Verified project experience', 'ar' => 'خبرة مشاريع موثقة']],
+                ['id' => 'none', 'labels' => ['en' => 'No verified project experience', 'ar' => 'دون خبرة مشاريع موثقة']],
+            ],
+            'supported_filters' => ['readiness_band', 'availability', 'skills', 'project_experience'],
         ];
     }
 
@@ -134,38 +169,29 @@ class TalentDiscoveryService
         return $query->select('student_profiles.*')->addSelect([
             'latest_readiness_score' => $this->latestReadinessValue('score'),
             'latest_readiness_band' => $this->latestReadinessValue('band'),
+            'latest_readiness_calculated_at' => $this->latestReadinessValue('calculated_at'),
+            'latest_readiness_config_version' => $this->latestReadinessValue('configuration_version'),
         ]);
     }
 
     private function permittedQuery(User $viewer): Builder
     {
-        $connectedStudentIds = MentorStudentConnection::forMentor($viewer->id)
-            ->active()
-            ->pluck('student_id')
-            ->all();
-
-        $organizationIds = $viewer->organizations()
-            ->wherePivot('status', 'active')
-            ->pluck('organizations.id')
-            ->all();
+        $organizationId = $viewer->organizations()
+            ->wherePivot('role_in_org', 'admin')->wherePivot('status', 'active')
+            ->value('organizations.id');
+        $organizationIds = $organizationId === null ? [] : [(int) $organizationId];
 
         return StudentProfile::query()
             ->whereHas('user', fn (Builder $user) => $user->where('status', 'active'))
-            ->where(function (Builder $visible) use ($connectedStudentIds, $organizationIds) {
+            ->where(function (Builder $visible) use ($organizationIds) {
                 $visible->where('student_profiles.visibility', 'public');
-
-                if ($connectedStudentIds !== []) {
-                    $visible->orWhereIn('student_profiles.user_id', $connectedStudentIds);
-                }
-
                 $visible->orWhere(function (Builder $orgScoped) use ($organizationIds) {
                     $orgScoped->where('student_profiles.visibility', 'organization_only')
-                        ->whereHas('user.organizations', function ($orgQuery) use ($organizationIds) {
-                            $orgQuery->whereIn('organizations.id', $organizationIds);
-                        });
+                        ->whereHas('user.organizations', fn ($orgQuery) => $orgQuery->whereIn('organizations.id', $organizationIds));
                 });
             })
-            ->where('student_profiles.consent_given', true);
+            ->whereHas('talentConsent', fn (Builder $q) => $q->where('company_visible', true)
+                ->whereJsonContains('visible_sections', 'profile'));
     }
 
     private function applyFilters(Builder $query, array $filters): void
@@ -198,10 +224,32 @@ class TalentDiscoveryService
         $minReadiness = $filters['min_readiness'] ?? null;
 
         if ($minReadiness !== null && $minReadiness !== '') {
+            $query->whereHas('talentConsent', fn (Builder $q) => $q->whereJsonContains('visible_sections', 'evaluation'));
             $query->whereRaw(
                 '('.$this->latestReadinessSql('score').') >= ?',
                 [(float) $minReadiness],
             );
+        }
+        if (! empty($filters['readiness_band'])) {
+            $query->whereHas('talentConsent', fn (Builder $q) => $q->whereJsonContains('visible_sections', 'evaluation'));
+            $query->whereRaw('('.$this->latestReadinessSql('band').') = ?', [$filters['readiness_band']]);
+        }
+        if (! empty($filters['availability'])) {
+            $query->where('student_profiles.availability', $filters['availability']);
+        }
+        if (! empty($filters['skills'])) {
+            $query->whereHas('talentConsent', fn (Builder $q) => $q->whereJsonContains('visible_sections', 'skill'))
+                ->whereHas('skillEvidences', fn (Builder $q) => $q->where('skill_id', $filters['skills'])->where('verification_status', 'verified'));
+        }
+        if (! empty($filters['project_experience'])) {
+            $hasVerified = fn (Builder $q) => $q->where('item_type', 'project')->where('status', 'active')
+                ->where('visibility', 'public')->where('verification_state', 'verified');
+            if ($filters['project_experience'] === 'verified') {
+                $query->whereHas('talentConsent', fn (Builder $q) => $q->whereJsonContains('visible_sections', 'project'))
+                    ->whereHas('professionalRecordItems', $hasVerified);
+            } else {
+                $query->whereDoesntHave('professionalRecordItems', $hasVerified);
+            }
         }
     }
 
@@ -220,6 +268,12 @@ class TalentDiscoveryService
         return ReadinessResult::query()
             ->select("readiness_results.{$column}")
             ->whereColumn('readiness_results.student_profile_id', 'student_profiles.id')
+            ->whereExists(function ($consent) {
+                $consent->selectRaw('1')->from('talent_visibility_consents')
+                    ->whereColumn('talent_visibility_consents.student_id', 'student_profiles.user_id')
+                    ->where('talent_visibility_consents.company_visible', true)
+                    ->whereJsonContains('talent_visibility_consents.visible_sections', 'evaluation');
+            })
             ->orderByDesc('readiness_results.calculated_at')
             ->orderByDesc('readiness_results.id')
             ->limit(1);
@@ -249,16 +303,19 @@ class TalentDiscoveryService
     private function card(StudentProfile $profile, Collection $skillsByLearner): array
     {
         return $this->identity($profile) + [
-            'top_skills' => $skillsByLearner->get($profile->user_id, collect())
+            'top_skills' => in_array('skill', $profile->talentConsent?->visible_sections ?? [], true) ? $skillsByLearner->get($profile->user_id, collect())
                 ->take(self::CARD_SKILL_LIMIT)
                 ->values()
-                ->all(),
+                ->all() : [],
         ];
     }
 
     private function identity(StudentProfile $profile): array
     {
-        $score = $profile->latest_readiness_score;
+        $score = in_array('evaluation', $profile->talentConsent?->visible_sections ?? [], true)
+            ? $profile->latest_readiness_score : null;
+        $sections = $profile->talentConsent?->visible_sections ?? [];
+        $profileVisible = in_array('profile', $sections, true);
 
         return [
             'id' => (int) $profile->user_id,
@@ -268,18 +325,25 @@ class TalentDiscoveryService
                 'title' => $profile->primaryCareerRole->title,
                 'slug' => $profile->primaryCareerRole->slug,
             ],
-            'specialization' => $profile->specialization,
-            'university_name' => $profile->university_name,
-            'career_status' => $profile->career_status,
-            'enrollment_status' => $profile->enrollment_status,
-            'availability' => $profile->availability,
-            'preferred_work_type' => $profile->preferred_work_type,
-            'completeness_percent' => (int) $profile->completeness_percent,
+            'specialization' => $profileVisible ? $profile->specialization : null,
+            'university_name' => $profileVisible ? $profile->university_name : null,
+            'career_status' => $profileVisible ? $profile->career_status : null,
+            'enrollment_status' => $profileVisible ? $profile->enrollment_status : null,
+            'availability' => $profileVisible ? $profile->availability : null,
+            'preferred_work_type' => $profileVisible ? $profile->preferred_work_type : null,
+            'completeness_percent' => $profileVisible ? (int) $profile->completeness_percent : null,
             'visibility' => $profile->visibility,
-            'contactable' => (bool) $profile->consent_given,
+            'contactable' => (bool) ($profile->talentContactPreference?->invitations_allowed || $profile->talentContactPreference?->messages_allowed),
+            'contact_allowed' => (bool) ($profile->talentContactPreference?->invitations_allowed || $profile->talentContactPreference?->messages_allowed),
             'readiness' => [
                 'score' => $score === null ? null : round((float) $score, 2),
-                'band' => $this->bandFor($score === null ? null : (float) $score, $profile->latest_readiness_band),
+                'band' => $score === null ? null : $this->bandFor((float) $score, $profile->latest_readiness_band),
+            ],
+            'freshness_at' => $score === null ? null : $profile->latest_readiness_calculated_at,
+            'rationale' => [
+                'config_version' => $score === null ? null : $profile->latest_readiness_config_version,
+                'factors' => $score === null ? [] : [['key' => 'readiness', 'value' => round((float) $score, 2)]],
+                'limitations' => ['Search ordering currently uses readiness or recency; no job-specific score is available.'],
             ],
         ];
     }
@@ -353,6 +417,30 @@ class TalentDiscoveryService
 
     private function projects(StudentProfile $profile): array
     {
+        $publicProjectIds = ProfessionalRecordItem::query()
+            ->where('student_profile_id', $profile->id)
+            ->where('item_type', ProfessionalRecordItem::TYPE_PROJECT)
+            ->where('visibility', ProfessionalRecordItem::VISIBILITY_PUBLIC)
+            ->where('status', ProfessionalRecordItem::STATUS_ACTIVE)
+            ->get(['source_type', 'source_id', 'supporting_reference'])
+            ->map(function (ProfessionalRecordItem $item): ?int {
+                if ($item->source_type === 'project' && $item->source_id !== null) {
+                    return (int) $item->source_id;
+                }
+
+                return preg_match('~^/projects/(\d+)$~', (string) $item->supporting_reference, $matches)
+                    ? (int) $matches[1]
+                    : null;
+            })
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($publicProjectIds === []) {
+            return [];
+        }
+
         return ProjectTeamMember::query()
             ->where('user_id', $profile->user_id)
             ->whereIn('assignment_state', ['active', 'completed'])
@@ -370,9 +458,29 @@ class TalentDiscoveryService
                 'joined_at' => $member->joined_at?->toDateString(),
                 'left_at' => $member->left_at?->toDateString(),
             ])
-            ->filter(fn (array $project) => $project['id'] !== null)
+            ->filter(fn (array $project) => $project['id'] !== null && in_array((int) $project['id'], $publicProjectIds, true))
             ->values()
             ->all();
+    }
+
+    private function permittedEvidence(StudentProfile $profile, array $sections): array
+    {
+        return ProfessionalRecordItem::query()
+            ->where('student_profile_id', $profile->id)
+            ->whereIn('item_type', $sections)
+            ->where('visibility', ProfessionalRecordItem::VISIBILITY_PUBLIC)
+            ->where('status', ProfessionalRecordItem::STATUS_ACTIVE)
+            ->orderByDesc('id')->limit(30)->get()
+            ->map(fn (ProfessionalRecordItem $item) => [
+                'id' => $item->id,
+                'type' => $item->item_type,
+                'title' => $item->title,
+                'description' => $item->description,
+                'verification_state' => $item->verification_state,
+                'role' => $item->role,
+                'contribution' => $item->contribution,
+                'achieved_at' => $item->achieved_at?->toDateString(),
+            ])->all();
     }
 
     private function evaluation(StudentProfile $profile): array

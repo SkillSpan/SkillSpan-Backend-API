@@ -59,6 +59,10 @@ return [
         ),
 
         'project_matching_enabled' => (bool) env('DATA_SCIENCE_PROJECT_MATCHING_ENABLED', false),
+        'recommendations_path' => env('DATA_SCIENCE_RECOMMENDATIONS_PATH', '/api/v1/recommendations'),
+        'recommendations_enabled' => (bool) env('DATA_SCIENCE_RECOMMENDATIONS_ENABLED', false),
+        'company_ranking_path' => env('DATA_SCIENCE_COMPANY_RANKING_PATH', '/api/v1/company-candidate-ranking'),
+        'company_ranking_enabled' => (bool) env('DATA_SCIENCE_COMPANY_RANKING_ENABLED', false),
 
         'algorithm_version' => env('DATA_SCIENCE_ALGORITHM_VERSION', 'skill-gap-v1'),
 

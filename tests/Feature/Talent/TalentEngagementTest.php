@@ -8,10 +8,12 @@ use App\Models\OrganizationMember;
 use App\Models\Role;
 use App\Models\Skill;
 use App\Models\StudentProfile;
+use App\Models\TalentContactPreference;
 use App\Models\TalentContactRequest;
 use App\Models\TalentList;
 use App\Models\TalentListCandidate;
 use App\Models\TalentNote;
+use App\Models\TalentVisibilityConsent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -82,6 +84,11 @@ class TalentEngagementTest extends TestCase
             'consent_given' => $consent,
         ]);
 
+        if ($consent && $visibility === 'public') {
+            TalentVisibilityConsent::create(['student_id' => $user->id, 'company_visible' => true, 'visible_sections' => ['profile', 'project', 'evaluation', 'skill', 'achievement'], 'consent_version' => config('talent.consent_version'), 'granted_at' => now()]);
+            TalentContactPreference::create(['student_id' => $user->id, 'invitations_allowed' => true, 'messages_allowed' => true]);
+        }
+
         return $user->fresh();
     }
 
@@ -124,6 +131,73 @@ class TalentEngagementTest extends TestCase
         $this->assertEquals(2, $sql['levels'][(string) $second->id]);
     }
 
+    public function test_company_invitation_can_be_answered_by_its_student_only(): void
+    {
+        $admin = $this->companyAdmin($this->organization());
+        $student = $this->student('Reem');
+        $other = $this->student('Sami');
+        $learnerRole = Role::firstOrCreate(['slug' => 'learner'], ['name' => 'Learner', 'description' => '']);
+        $student->roles()->attach($learnerRole->id);
+        $other->roles()->attach($learnerRole->id);
+
+        Sanctum::actingAs($admin);
+        $sent = $this->postJson('/api/v1/talent/candidates/'.$student->id.'/contact', [
+            'type' => 'invite', 'message' => 'Join our project',
+        ])->assertCreated();
+        $id = $sent->json('data.id');
+        $this->assertDatabaseHas('notifications', ['user_id' => $student->id, 'event_key' => 'talent-invitation:'.$id, 'link' => '/talent-invitations/'.$id]);
+
+        Sanctum::actingAs($other);
+        $this->getJson('/api/v1/talent/invitations/'.$id)->assertNotFound();
+
+        Sanctum::actingAs($student);
+        $this->getJson('/api/v1/talent/invitations/me')->assertOk()->assertJsonPath('data.0.id', $id);
+        $this->postJson('/api/v1/talent/invitations/'.$id.'/response', ['response' => 'accept'])
+            ->assertOk()->assertJsonPath('data.status', 'accepted');
+        $this->postJson('/api/v1/talent/invitations/'.$id.'/response', ['response' => 'decline'])
+            ->assertStatus(409);
+
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/v1/company/analytics/funnel')->assertOk()->assertJsonPath('data.responded', 1);
+    }
+
+    public function test_withdrawn_candidate_disappears_from_saved_lists_and_funnel(): void
+    {
+        $organization = $this->organization();
+        $admin = $this->companyAdmin($organization);
+        $student = $this->student('Reem');
+        $learnerRole = Role::firstOrCreate(['slug' => 'learner'], ['name' => 'Learner', 'description' => '']);
+        $student->roles()->attach($learnerRole->id);
+        $list = TalentList::create(['organization_id' => $organization->id, 'created_by' => $admin->id, 'name' => 'Shortlist']);
+
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/v1/talent/lists/'.$list->id.'/candidates', ['student_id' => $student->id])->assertSuccessful();
+        $this->getJson('/api/v1/talent/lists/'.$list->id)->assertJsonPath('data.candidates_count', 1);
+
+        Sanctum::actingAs($student);
+        $this->patchJson('/api/v1/profile/me/talent-visibility', ['company_visible' => false])->assertOk();
+
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/v1/talent/lists/'.$list->id)->assertJsonPath('data.candidates_count', 0)->assertJsonCount(0, 'data.candidates');
+        $this->getJson('/api/v1/talent/funnel')->assertJsonPath('data.saved', 0);
+        $this->postJson('/api/v1/talent/candidates/'.$student->id.'/contact', ['type' => 'invite', 'message' => 'Hello'])->assertNotFound();
+    }
+
+    public function test_contact_preference_blocks_invites_but_allows_messages(): void
+    {
+        $admin = $this->companyAdmin($this->organization());
+        $student = $this->student('Reem');
+        $learnerRole = Role::firstOrCreate(['slug' => 'learner'], ['name' => 'Learner', 'description' => '']);
+        $student->roles()->attach($learnerRole->id);
+
+        Sanctum::actingAs($student);
+        $this->patchJson('/api/v1/profile/me/contact-preferences', ['invitations_allowed' => false, 'messages_allowed' => true])->assertOk();
+
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/v1/talent/candidates/'.$student->id.'/contact', ['type' => 'invite', 'message' => 'Hello'])->assertForbidden();
+        $this->postJson('/api/v1/talent/candidates/'.$student->id.'/contact', ['type' => 'message', 'message' => 'Hello'])->assertCreated();
+    }
+
     public function test_a_student_who_is_not_visible_is_reported_not_leaked(): void
     {
         $admin = $this->companyAdmin($this->organization());
@@ -138,7 +212,7 @@ class TalentEngagementTest extends TestCase
             'student_ids' => [$visible->id, $other->id, $hidden->id],
         ])->assertOk();
 
-        $this->assertSame([$hidden->id], $response->json('data.unavailable'));
+        $this->assertSame(1, $response->json('data.unavailable_count'));
         $this->assertCount(2, $response->json('data.students'));
     }
 
@@ -713,7 +787,7 @@ class TalentEngagementTest extends TestCase
             ->assertJsonPath('data.responded', 1);
     }
 
-    public function test_a_declined_request_counts_as_contacted_but_not_responded(): void
+    public function test_a_declined_request_counts_as_a_response(): void
     {
         $organization = $this->organization();
         $admin = $this->companyAdmin($organization);
@@ -733,7 +807,8 @@ class TalentEngagementTest extends TestCase
         $this->getJson('/api/v1/talent/funnel')
             ->assertOk()
             ->assertJsonPath('data.contacted', 1)
-            ->assertJsonPath('data.responded', 0);
+            ->assertJsonPath('data.responded', 1)
+            ->assertJsonPath('data.declined', 1);
     }
 
     public function test_the_funnel_only_counts_the_callers_organization(): void

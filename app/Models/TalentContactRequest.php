@@ -29,6 +29,9 @@ class TalentContactRequest extends Model
         'student_id',
         'requested_by',
         'message',
+        'type',
+        'project_id',
+        'idempotency_key',
         'status',
         'responded_at',
     ];
@@ -48,6 +51,11 @@ class TalentContactRequest extends Model
     public function requester()
     {
         return $this->belongsTo(User::class, 'requested_by');
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function isPending(): bool

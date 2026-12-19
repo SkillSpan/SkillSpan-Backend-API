@@ -78,4 +78,14 @@ class StudentProfile extends Model
     {
         return $this->hasMany(ProfessionalRecordItem::class);
     }
+
+    public function talentConsent()
+    {
+        return $this->hasOne(TalentVisibilityConsent::class, 'student_id', 'user_id');
+    }
+
+    public function talentContactPreference()
+    {
+        return $this->hasOne(TalentContactPreference::class, 'student_id', 'user_id');
+    }
 }
