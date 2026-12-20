@@ -11,17 +11,13 @@ class TalentDiscoveryEndpoints
         operationId: 'talentDiscoveryIndex',
         tags: ['Talent Discovery'],
         summary: 'List discoverable talent (paginated, filtered)',
-        description: 'Returns the students the caller is permitted to see, newest-readiness first by '
-            .'default. The visibility rule is the same shape as the mentor-student one, because "which '
-            .'students may this account see?" must have exactly one answer platform-wide: a student is '
-            .'returned when the caller has an active mentor connection with them, OR the profile '
-            .'visibility is `public`, OR the visibility is `organization_only` and the student shares an '
-            .'active organization membership with the caller. Talent Discovery adds one gate the mentor '
-            .'path does not need, because a company is a third party rather than a coach: '
-            .'`consent_given` must be true. '
-            .'⚠️ `visibility` defaults to `private` and `consent_given` to false, so an empty `data` '
-            .'array is the expected state until students opt in — not an error. '
-            .'Protected by auth:sanctum + account.active + organization.approved + role:company_admin.',
+        description: 'Returns active students with current company-visible consent and the profile '
+            .'section enabled. Public profiles are discoverable; organization-only profiles require '
+            .'active shared organization membership. Hidden sections are omitted. Without `project_id`, '
+            .'sort by latest permitted readiness (default) or profile recency. With an owned active '
+            .'`project_id`, the intelligence service ranks permitted verified evidence against that job '
+            .'before pagination; `sort` is ignored in this mode. Protected by auth:sanctum, active '
+            .'account, approved organization, and company-admin role.',
         security: [['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
@@ -53,6 +49,13 @@ class TalentDiscoveryEndpoints
                 description: '`readiness` (default) sorts by latest readiness score, highest first; `recent` '
                     .'sorts by newest profile. An unsupported value is a 422 rather than a silent default.',
                 schema: new OA\Schema(type: 'string', enum: ['readiness', 'recent'], default: 'readiness'),
+            ),
+            new OA\Parameter(
+                name: 'project_id',
+                in: 'query',
+                required: false,
+                description: 'Company-owned approved/open/selection/active project id for job-relevant ranking.',
+                schema: new OA\Schema(type: 'integer', minimum: 1),
             ),
             new OA\Parameter(
                 name: 'page',
@@ -102,7 +105,10 @@ class TalentDiscoveryEndpoints
                                     new OA\Property(property: 'preferred_work_type', type: 'string', nullable: true, example: 'remote'),
                                     new OA\Property(property: 'completeness_percent', type: 'integer', example: 82),
                                     new OA\Property(property: 'visibility', type: 'string', nullable: true, example: 'public'),
-                                    new OA\Property(property: 'contactable', type: 'boolean', description: 'Always true for a listed student (consent is an inclusion condition) but reported explicitly so the client can drive the contact affordance off the payload.', example: true),
+                                    new OA\Property(property: 'contactable', type: 'boolean', description: 'Reflects current invitation/message preferences for this consented student.', example: true),
+                                    new OA\Property(property: 'rank', type: 'integer', nullable: true, description: 'Position in the selected ranking.'),
+                                    new OA\Property(property: 'match_score', type: 'number', format: 'float', nullable: true, description: 'Job-specific score when project_id is supplied.'),
+                                    new OA\Property(property: 'rationale', type: 'object', nullable: true, description: 'Versioned score factors and limitations; job-specific when project_id is supplied.', additionalProperties: true),
                                     new OA\Property(
                                         property: 'readiness',
                                         type: 'object',
@@ -128,6 +134,7 @@ class TalentDiscoveryEndpoints
                                 new OA\Property(property: 'last_page', type: 'integer', example: 1),
                                 new OA\Property(property: 'per_page', type: 'integer', example: 15),
                                 new OA\Property(property: 'total', type: 'integer', example: 1),
+                                new OA\Property(property: 'ranking_version', type: 'string', nullable: true, description: 'Company candidate ranking algorithm version when project_id is supplied.'),
                             ],
                         ),
                         new OA\Property(property: 'request_id', type: 'string', format: 'uuid'),
