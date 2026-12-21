@@ -51,6 +51,45 @@ class HttpOnlyCookieAuthenticationTest extends TestCase
         $this->assertNotSame('', $cookie->getValue());
     }
 
+    public function test_login_accepts_json_from_the_frontend_origin(): void
+    {
+        $this->withHeader('Origin', self::ORIGIN)
+            ->postJson('/api/v1/auth/login', [
+                'email' => 'cookie@test.com',
+                'password' => 'password123',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.auth_mode', 'http_only_cookie');
+    }
+
+    public function test_login_rejects_cross_site_forms_before_creating_a_session(): void
+    {
+        $response = $this->post('/api/v1/auth/login', [
+            'email' => 'cookie@test.com',
+            'password' => 'password123',
+        ], ['HTTP_ORIGIN' => 'https://evil.test', 'HTTP_ACCEPT' => 'application/json']);
+
+        $response->assertStatus(415)->assertJsonPath('code', 'LOGIN_JSON_REQUIRED');
+        $this->assertEmpty($response->headers->getCookies());
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_all_login_routes_reject_untrusted_json_origins(): void
+    {
+        foreach (['/login', '/login/google', '/login/organization'] as $path) {
+            $response = $this->withHeader('Origin', 'https://evil.test')
+                ->postJson('/api/v1/auth'.$path, [
+                    'email' => 'cookie@test.com',
+                    'password' => 'password123',
+                ]);
+
+            $response->assertStatus(419)->assertJsonPath('code', 'CSRF_ORIGIN_MISMATCH');
+            $this->assertEmpty($response->headers->getCookies());
+        }
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
     public function test_cookie_authentication_accepts_trusted_ajax_mutations_and_rejects_csrf(): void
     {
         $cookie = $this->authCookie();
