@@ -7,9 +7,11 @@ use App\Models\Organization;
 use App\Models\UploadedFile;
 use App\Models\User;
 use App\Services\Screening\DocumentScreeningService;
+use GdImage;
 use Illuminate\Http\UploadedFile as HttpUploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 class OrganizationProfileService
@@ -62,10 +64,11 @@ class OrganizationProfileService
             throw new ProfileException($reason, 422, 'LOGO_REJECTED_BY_SCAN');
         }
 
+        $encoded = $this->encodeLogoWebp($file);
         $disk = $this->logoDisk();
-        $path = $file->store('logos/'.$organization->id, $disk === null ? [] : $disk);
+        $path = 'logos/'.$organization->id.'/'.Str::uuid().'.webp';
 
-        if ($path === false) {
+        if (! Storage::disk($disk)->put($path, $encoded)) {
             throw new ProfileException(
                 'The logo could not be stored. Please try again in a moment.',
                 500,
@@ -88,6 +91,57 @@ class OrganizationProfileService
             'logo_url' => $this->logoUrl($organization->logo),
             'profile' => $this->payload($organization),
         ];
+    }
+
+    private function encodeLogoWebp(HttpUploadedFile $file): string
+    {
+        if (! function_exists('imagecreatefromstring') || ! function_exists('imagewebp')) {
+            throw new ProfileException('Image processing is not available on this server.', 503, 'LOGO_PROCESSING_UNAVAILABLE');
+        }
+
+        $binary = $file->get();
+        $info = is_string($binary) ? @getimagesizefromstring($binary) : false;
+
+        if ($info === false || ! in_array($info['mime'] ?? null, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            throw new ProfileException('The uploaded logo could not be decoded.', 422, 'LOGO_INVALID_IMAGE');
+        }
+
+        $width = (int) $info[0];
+        $height = (int) $info[1];
+
+        if ($width < 1 || $height < 1 || $width > 8000 || $height > 8000 || $width * $height > 25000000) {
+            throw new ProfileException('The logo dimensions are too large to process.', 422, 'LOGO_TOO_LARGE');
+        }
+
+        $source = @imagecreatefromstring($binary);
+        if (! $source instanceof GdImage) {
+            throw new ProfileException('The uploaded logo could not be decoded.', 422, 'LOGO_INVALID_IMAGE');
+        }
+
+        try {
+            $scale = min(1, 1200 / max($width, $height));
+            $targetWidth = max(1, (int) round($width * $scale));
+            $targetHeight = max(1, (int) round($height * $scale));
+            $target = imagecreatetruecolor($targetWidth, $targetHeight);
+
+            imagealphablending($target, false);
+            imagesavealpha($target, true);
+            imagefilledrectangle($target, 0, 0, $targetWidth, $targetHeight, imagecolorallocatealpha($target, 0, 0, 0, 127));
+            imagecopyresampled($target, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+
+            ob_start();
+            imagewebp($target, null, 82);
+            $encoded = (string) ob_get_clean();
+            imagedestroy($target);
+        } finally {
+            imagedestroy($source);
+        }
+
+        if ($encoded === '' || (@getimagesizefromstring($encoded)['mime'] ?? null) !== 'image/webp') {
+            throw new ProfileException('The logo could not be encoded.', 500, 'LOGO_ENCODING_FAILED');
+        }
+
+        return $encoded;
     }
 
     public function removeLogo(Organization $organization): array

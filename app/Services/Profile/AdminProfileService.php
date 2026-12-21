@@ -89,7 +89,7 @@ class AdminProfileService
 
         $this->assertDecodableSize($info);
 
-        [$encoded, $mime] = $this->squareAvatar($binary, $info['mime']);
+        [$encoded, $mime] = $this->squareAvatar($binary);
 
         $profile = $this->profileFor($user);
 
@@ -185,11 +185,11 @@ class AdminProfileService
         }
     }
 
-    private function squareAvatar(string $binary, string $sourceMime): array
+    private function squareAvatar(string $binary): array
     {
         // GD is a deployment prerequisite; without it the call below is a fatal
         // error, so surface a clear server-side failure instead.
-        if (! function_exists('imagecreatefromstring')) {
+        if (! function_exists('imagecreatefromstring') || ! function_exists('imagewebp')) {
             throw new ReadinessException(
                 'Image processing is not available on this server.',
                 503,
@@ -230,7 +230,7 @@ class AdminProfileService
             imagesavealpha($target, true);
             $transparent = imagecolorallocatealpha($target, 0, 0, 0, 127);
             imagefilledrectangle($target, 0, 0, $size, $size, $transparent);
-            imagealphablending($target, true);
+            imagealphablending($target, false);
 
             imagecopyresampled(
                 $target, $source,
@@ -238,19 +238,10 @@ class AdminProfileService
                 $size, $size, $side, $side,
             );
 
-            $keepAlpha = in_array($sourceMime, ['image/png', 'image/webp', 'image/gif'], true);
-
             ob_start();
-
-            if ($keepAlpha) {
-                imagepng($target, null, 6);
-                $mime = 'image/png';
-            } else {
-                imagejpeg($target, null, 85);
-                $mime = 'image/jpeg';
-            }
-
+            imagewebp($target, null, 82);
             $encoded = (string) ob_get_clean();
+            $mime = 'image/webp';
             imagedestroy($target);
         } catch (Throwable $e) {
             imagedestroy($source);
@@ -260,7 +251,7 @@ class AdminProfileService
 
         imagedestroy($source);
 
-        if ($encoded === '') {
+        if ($encoded === '' || (@getimagesizefromstring($encoded)['mime'] ?? null) !== 'image/webp') {
             throw new ReadinessException(
                 'The uploaded image could not be encoded.',
                 422,

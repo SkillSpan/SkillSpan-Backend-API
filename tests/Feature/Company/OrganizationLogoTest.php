@@ -84,7 +84,51 @@ class OrganizationLogoTest extends TestCase
 
         $organization->refresh();
         $this->assertNotNull($organization->logo);
+        $this->assertStringEndsWith('.webp', $organization->logo);
         Storage::disk('public')->assertExists($organization->logo);
+        $this->assertSame('image/webp', getimagesizefromstring(Storage::disk('public')->get($organization->logo))['mime']);
+    }
+
+    public function test_a_large_logo_is_resized_without_stretching(): void
+    {
+        $organization = $this->organization();
+        Sanctum::actingAs($this->companyAdmin($organization));
+
+        $this->post('/api/v1/company/profile/logo', [
+            'logo' => UploadedFile::fake()->image('wide.png', 1600, 800),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $binary = Storage::disk('public')->get($organization->fresh()->logo);
+        $size = getimagesizefromstring($binary);
+
+        $this->assertSame([1200, 600], array_slice($size, 0, 2));
+        $this->assertSame('image/webp', $size['mime']);
+    }
+
+    public function test_a_transparent_logo_keeps_its_transparency(): void
+    {
+        $organization = $this->organization();
+        Sanctum::actingAs($this->companyAdmin($organization));
+
+        $image = imagecreatetruecolor(100, 100);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefilledrectangle($image, 0, 0, 99, 99, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        imagefilledellipse($image, 50, 50, 40, 40, imagecolorallocate($image, 255, 0, 0));
+        ob_start();
+        imagepng($image);
+        $binary = (string) ob_get_clean();
+        imagedestroy($image);
+
+        $this->post('/api/v1/company/profile/logo', [
+            'logo' => UploadedFile::fake()->createWithContent('transparent.png', $binary),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $stored = imagecreatefromstring(Storage::disk('public')->get($organization->fresh()->logo));
+        $corner = imagecolorsforindex($stored, imagecolorat($stored, 0, 0));
+        imagedestroy($stored);
+
+        $this->assertGreaterThan(120, $corner['alpha']);
     }
 
     public function test_the_logo_is_visible_in_the_profile_payload(): void

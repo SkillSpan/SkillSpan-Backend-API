@@ -26,7 +26,7 @@ class AdminAvatarTest extends TestCase
         $this->learnerRole = Role::create(['name' => 'Learner', 'slug' => 'learner', 'description' => '']);
     }
 
-    public function test_a_png_is_stored_as_a_png(): void
+    public function test_a_png_is_stored_as_webp(): void
     {
         $admin = $this->administrator();
 
@@ -34,35 +34,35 @@ class AdminAvatarTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.profile.has_avatar', true);
 
-        $this->assertSame('image/png', $this->stored($admin)->avatar_mime);
-        $this->assertSame('image/png', $this->storedInfo($admin)['mime']);
+        $this->assertSame('image/webp', $this->stored($admin)->avatar_mime);
+        $this->assertSame('image/webp', $this->storedInfo($admin)['mime']);
     }
 
-    public function test_a_jpeg_is_stored_as_a_jpeg(): void
+    public function test_a_jpeg_is_stored_as_webp(): void
     {
         $admin = $this->administrator();
 
         $this->uploadBytes($admin, 'photo.jpg', $this->jpeg(400, 400))->assertOk();
 
-        $this->assertSame('image/jpeg', $this->stored($admin)->avatar_mime);
+        $this->assertSame('image/webp', $this->stored($admin)->avatar_mime);
     }
 
-    public function test_a_webp_is_stored_as_a_png_so_transparency_survives(): void
+    public function test_a_webp_is_stored_as_webp(): void
     {
         $admin = $this->administrator();
 
         $this->uploadBytes($admin, 'shot.webp', $this->webp(400, 400))->assertOk();
 
-        $this->assertSame('image/png', $this->stored($admin)->avatar_mime);
+        $this->assertSame('image/webp', $this->stored($admin)->avatar_mime);
     }
 
-    public function test_a_gif_is_stored_as_a_png(): void
+    public function test_a_gif_is_stored_as_webp(): void
     {
         $admin = $this->administrator();
 
         $this->uploadBytes($admin, 'anim.gif', $this->gif(400, 400))->assertOk();
 
-        $this->assertSame('image/png', $this->stored($admin)->avatar_mime);
+        $this->assertSame('image/webp', $this->stored($admin)->avatar_mime);
     }
 
     public function test_a_format_gd_can_read_but_we_do_not_accept_is_refused(): void
@@ -183,7 +183,7 @@ class AdminAvatarTest extends TestCase
 
         $this->assertDatabaseHas('admin_profiles', [
             'user_id' => $admin->id,
-            'avatar_mime' => 'image/png',
+            'avatar_mime' => 'image/webp',
         ]);
         $this->assertNotNull($this->stored($admin)->avatar_updated_at);
     }
@@ -440,7 +440,7 @@ class AdminAvatarTest extends TestCase
         $this->actingAs($jpegAdmin)
             ->get('/admin/profile/avatar')
             ->assertOk()
-            ->assertHeader('Content-Type', 'image/jpeg');
+            ->assertHeader('Content-Type', 'image/webp');
 
         $pngAdmin = $this->administrator('PNG Admin');
         $this->uploadBytes($pngAdmin, 'me.png', $this->png(400, 400))->assertOk();
@@ -448,7 +448,7 @@ class AdminAvatarTest extends TestCase
         $this->actingAs($pngAdmin)
             ->get('/admin/profile/avatar')
             ->assertOk()
-            ->assertHeader('Content-Type', 'image/png');
+            ->assertHeader('Content-Type', 'image/webp');
     }
 
     public function test_the_avatar_route_is_a_miss_when_there_is_no_photo(): void
@@ -511,7 +511,7 @@ class AdminAvatarTest extends TestCase
 
         $profile = $this->stored($admin);
         $this->assertNotSame($first, $profile->avatar_data);
-        $this->assertSame('image/jpeg', $profile->avatar_mime);
+        $this->assertSame('image/webp', $profile->avatar_mime);
     }
 
     public function test_the_version_token_changes_when_the_photo_is_replaced(): void
@@ -575,7 +575,7 @@ class AdminAvatarTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.profile.has_avatar', true);
 
-        $this->assertSame('image/png', $this->stored($admin)->avatar_mime);
+        $this->assertSame('image/webp', $this->stored($admin)->avatar_mime);
         $this->assertGreaterThan(0, strlen($this->storedBytes($admin)));
     }
 
@@ -603,7 +603,7 @@ class AdminAvatarTest extends TestCase
         $this->actingAs($mentor)
             ->get('/admin/profile/avatar')
             ->assertOk()
-            ->assertHeader('Content-Type', 'image/png');
+            ->assertHeader('Content-Type', 'image/webp');
 
         $this->actingAs($mentor)->deleteJson('/admin/api/profile/avatar')->assertOk();
     }

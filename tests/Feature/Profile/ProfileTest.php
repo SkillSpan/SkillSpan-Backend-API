@@ -313,7 +313,7 @@ class ProfileTest extends TestCase
 
         $profile = $user->studentProfile->fresh();
         $this->assertNotNull($profile->avatar_data);
-        $this->assertNotNull($profile->avatar_mime);
+        $this->assertSame('image/webp', $profile->avatar_mime);
         $this->assertNotNull($profile->avatar_updated_at);
 
         $served = $this->getJson('/api/v1/profile/avatar')->assertOk();
