@@ -89,6 +89,55 @@ class AdminPanelAuthTest extends TestCase
         $this->get('/admin/organizations')->assertRedirect(route('login'));
     }
 
+    public function test_home_redirects_to_admin_login(): void
+    {
+        $this->get('/')->assertRedirect(route('login'));
+    }
+
+    public function test_active_admin_opening_login_is_sent_to_the_panel(): void
+    {
+        $this->post('/admin/login', [
+            'email' => $this->admin()->email,
+            'password' => 'password123',
+        ])->assertRedirect(route('admin.organizations'));
+
+        $this->get('/admin/login')->assertRedirect(route('admin.organizations'));
+    }
+
+    public function test_panel_session_expires_after_two_hours_without_activity(): void
+    {
+        $this->post('/admin/login', [
+            'email' => $this->admin()->email,
+            'password' => 'password123',
+            'remember' => '1',
+        ])->assertRedirect(route('admin.organizations'));
+
+        $this->travel(119)->minutes();
+        $this->get('/admin/organizations')->assertOk();
+
+        $this->travel(119)->minutes();
+        $this->get('/admin/organizations')->assertOk();
+
+        $this->travel(121)->minutes();
+        $this->get('/admin/organizations')->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_expired_panel_api_session_returns_json_unauthenticated(): void
+    {
+        $this->post('/admin/login', [
+            'email' => $this->admin()->email,
+            'password' => 'password123',
+        ])->assertRedirect(route('admin.organizations'));
+
+        $this->travel(121)->minutes();
+
+        $this->getJson('/admin/api/organizations')
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Unauthenticated.');
+        $this->assertGuest();
+    }
+
     public function test_admin_can_see_the_documentation_sidebar_link(): void
     {
         $this->actingAs($this->admin());

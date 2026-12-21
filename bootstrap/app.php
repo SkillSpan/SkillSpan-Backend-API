@@ -5,6 +5,7 @@ use App\Http\Middleware\AuthenticateApiDocs;
 use App\Http\Middleware\AuthenticateFromHttpOnlyCookie;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureOrganizationIsApproved;
+use App\Http\Middleware\EnsurePanelSessionIsFresh;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsMentor;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'mentor' => EnsureUserIsMentor::class,
             'organization.approved' => EnsureOrganizationIsApproved::class,
             'account.active' => EnsureAccountIsActive::class,
+            'panel.session' => EnsurePanelSessionIsFresh::class,
             'api-docs.auth' => AuthenticateApiDocs::class,
         ]);
 

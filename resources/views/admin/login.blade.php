@@ -117,12 +117,6 @@
     outline:none;border-color:var(--teal);background:#fff;
     box-shadow:0 0 0 3px rgba(22,103,224,.14);
   }
-  .remember{
-    display:flex;align-items:center;gap:8px;
-    font-size:13.5px;color:var(--ink-soft);
-    margin:6px 0 22px;cursor:pointer;
-  }
-  .remember input{accent-color:var(--teal);width:15px;height:15px;}
   button[type="submit"]{
     width:100%;border:none;background:var(--teal);color:#fff;
     padding:12px 18px;border-radius:10px;
@@ -318,11 +312,6 @@
       <input id="password" name="password" type="password"
              required autocomplete="current-password" placeholder="••••••••">
     </div>
-
-    <label class="remember">
-      <input type="checkbox" name="remember" value="1">
-      Keep me signed in
-    </label>
 
     <button type="submit">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 12H4m0 0 4-4m-4 4 4 4M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>

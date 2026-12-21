@@ -20,8 +20,16 @@ class AdminAuthController extends Controller
 
     private const DECAY_SECONDS = 60;
 
-    public function showLoginForm(): View
+    public function showLoginForm(Request $request): View|RedirectResponse
     {
+        $user = $request->user();
+
+        if ($user && $user->status === 'active' && PanelAccess::allows($user)) {
+            return redirect()->route(
+                PanelAccess::isAdministrator($user) ? 'admin.organizations' : 'admin.support'
+            );
+        }
+
         return view('admin.login');
     }
 
@@ -90,9 +98,10 @@ class AdminAuthController extends Controller
 
         RateLimiter::clear($throttleKey);
 
-        Auth::login($user, $request->boolean('remember'));
+        Auth::login($user);
 
         $request->session()->regenerate();
+        $request->session()->put('panel_last_activity_at', now()->timestamp);
 
         return redirect()->intended(
             PanelAccess::isAdministrator($user)

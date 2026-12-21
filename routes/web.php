@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
 
 Route::get('/api/documentation/login', [ApiDocsAuthController::class, 'show'])
@@ -32,16 +32,16 @@ if (app()->environment('local')) {
     Route::get('/test-register', [TestController::class, 'showRegisterForm'])->name('test.register');
 }
 
-Route::middleware('guest')->group(function () {
-    Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login');
-});
+Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])
+    ->middleware('panel.session')
+    ->name('login');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login');
 
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('admin.logout');
 
-Route::middleware(['auth', 'account.active', 'admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth', 'account.active', 'panel.session', 'admin'])->prefix('admin')->group(function () {
     Route::view('/organizations', 'admin.organizations')->name('admin.organizations');
 
     Route::get('/api/organizations', [AdminOrganizationController::class, 'index']);
@@ -123,7 +123,7 @@ Route::middleware(['auth', 'account.active', 'admin'])->prefix('admin')->group(f
         ->whereNumber('careerRole');
 });
 
-Route::middleware(['auth', 'account.active'])->prefix('admin')->group(function () {
+Route::middleware(['auth', 'account.active', 'panel.session'])->prefix('admin')->group(function () {
     Route::get('/support', function (Request $request) {
         abort_unless(AdminSupportController::isSupportAgent($request->user()), 403);
 
@@ -156,7 +156,7 @@ Route::middleware(['auth', 'account.active'])->prefix('admin')->group(function (
         ->whereNumber('supportRequest');
 });
 
-Route::middleware(['auth', 'account.active'])->prefix('admin')->group(function () {
+Route::middleware(['auth', 'account.active', 'panel.session'])->prefix('admin')->group(function () {
     Route::get('/profile', function (Request $request) {
         abort_unless(PanelAccess::allows($request->user()), 403);
 
