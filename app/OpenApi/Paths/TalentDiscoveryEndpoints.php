@@ -18,7 +18,7 @@ class TalentDiscoveryEndpoints
             .'`project_id`, the intelligence service ranks permitted verified evidence against that job '
             .'before pagination; `sort` is ignored in this mode. Protected by auth:sanctum, active '
             .'account, approved organization, and company-admin role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'search',
@@ -169,7 +169,7 @@ class TalentDiscoveryEndpoints
             .'can actually return a result for THIS caller, derived from the same permitted-student query '
             .'as the list. A dropdown built from the full table would offer options that always come back '
             .'empty. Protected by auth:sanctum + account.active + organization.approved + role:company_admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -234,7 +234,7 @@ class TalentDiscoveryEndpoints
             .'evaluator identity, the per-dimension comments, nor `moderation_reason` — that is internal '
             .'review material. Protected by auth:sanctum + account.active + organization.approved + '
             .'role:company_admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'student',

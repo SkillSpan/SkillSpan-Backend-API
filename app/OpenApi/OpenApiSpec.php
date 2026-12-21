@@ -20,8 +20,16 @@ use OpenApi\Attributes as OA;
     type: 'http',
     scheme: 'bearer',
     bearerFormat: 'Sanctum',
-    description: 'Laravel Sanctum personal access token. Send it as: `Authorization: Bearer <token>`. '
-        .'Obtain a token from `POST /api/v1/auth/login`.',
+    description: 'Laravel Sanctum personal access token for non-browser clients. Send `Authorization: Bearer <token>`. '
+        .'Login responses expose the token only when AUTH_COOKIE_EXPOSE_TOKEN is enabled; browser sessions use cookieAuth.',
+)]
+#[OA\SecurityScheme(
+    securityScheme: 'cookieAuth',
+    type: 'apiKey',
+    in: 'cookie',
+    name: 'skillspan_auth',
+    description: 'HttpOnly cookie set by a successful login. Browsers send it automatically; it cannot be entered in Swagger Authorize. '
+        .'State-changing requests must also include X-Requested-With: XMLHttpRequest and a trusted Origin.',
 )]
 #[OA\Tag(name: 'Authentication', description: 'Registration, OTP verification, login, password reset and logout.')]
 #[OA\Tag(name: 'Learner Profile', description: 'The authenticated learner\'s own student profile.')]

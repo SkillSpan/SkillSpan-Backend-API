@@ -18,7 +18,7 @@ class OrganizationMentorEndpoints
             .'any organization."; a caller who is not an active admin of one receives 403 "Only an '
             .'organization admin can view this profile." Protected by auth:sanctum + account.active + '
             .'organization.approved.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -68,7 +68,7 @@ class OrganizationMentorEndpoints
             .'`organization_only` when they share an active organization membership with the mentor. '
             .'No query filters are supported. Protected by auth:sanctum + account.active + mentor '
             .'(verified ProfessionalProfile of type `mentor`).',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -113,7 +113,7 @@ class OrganizationMentorEndpoints
             .'`organization_only` profiles). Returns 403 (code STUDENT_NOT_VISIBLE) when the mentor is '
             .'not permitted, and 422 (code STUDENT_PROFILE_NOT_FOUND) when the user has no student '
             .'profile. Protected by auth:sanctum + account.active + mentor.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'student',
@@ -170,7 +170,7 @@ class OrganizationMentorEndpoints
             .'eligibility (422, code PROJECT_ELIGIBILITY_FAILED) checks. Duplicate connections are '
             .'rejected with 422 (code DUPLICATE_CONNECTION). Protected by auth:sanctum + account.active '
             .'+ mentor.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -212,7 +212,7 @@ class OrganizationMentorEndpoints
         description: 'Returns the authenticated mentor\'s connections, newest first, paginated at 20 per '
             .'page, with each connection\'s student profile and project eager-loaded. Protected by '
             .'auth:sanctum + account.active + mentor.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -254,7 +254,7 @@ class OrganizationMentorEndpoints
             .'`disconnected` also records `disconnected_reason` and `disconnected_at`. The other party '
             .'is notified for `active` and `disconnected` transitions. Returns 404 when the connection '
             .'id does not exist. Protected by auth:sanctum + account.active + mentor.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'connection',

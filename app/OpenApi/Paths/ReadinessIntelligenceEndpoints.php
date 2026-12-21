@@ -15,7 +15,7 @@ class ReadinessIntelligenceEndpoints
             .'assessment reliability, profile completeness) for the learner\'s own student profile and '
             .'persists a decision snapshot. When `career_role_id` is omitted the learner\'s target role '
             .'is used. Requires the `learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: false,
             content: new OA\JsonContent(
@@ -50,7 +50,7 @@ class ReadinessIntelligenceEndpoints
         description: 'Returns the most recently stored readiness result for the learner\'s own student '
             .'profile, optionally narrowed to a single career role. Returns 404 when the learner has no '
             .'readiness result yet. Requires the `learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'career_role_id',
@@ -88,7 +88,7 @@ class ReadinessIntelligenceEndpoints
             .'algorithm. The payload is a pure function input (no database access, no current date, no '
             .'randomness). Duplicate `skill_id` values or a non-positive total importance weight are '
             .'rejected. Requires the `learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -193,7 +193,7 @@ class ReadinessIntelligenceEndpoints
             .'learner\'s own student profile, and persists a decision snapshot. When `career_role_id` is '
             .'omitted the learner\'s target role is used. Returns 201 because a decision resource is '
             .'created. Requires the `learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: false,
             content: new OA\JsonContent(
@@ -229,7 +229,7 @@ class ReadinessIntelligenceEndpoints
             .'roadmap) for the learner\'s own student profile, optionally narrowed to a single career '
             .'role. Legacy readiness-only snapshots are excluded. Returns 404 when none exists. Requires '
             .'the `learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'career_role_id',
@@ -271,7 +271,7 @@ class ReadinessIntelligenceEndpoints
             .'rejected as a validation error (the mismatch is never silently accepted). The "Self-Learning / '
             .'Free Track" specialization accepts any existing career role. Omitting it keeps '
             .'the original `career_role_id`-only contract. Requires the `learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -317,7 +317,7 @@ class ReadinessIntelligenceEndpoints
             .'baseline assessments. Grading keys (`correct_answer`, `scoring_rule`) are never exposed, '
             .'and `responses` is only returned once the assessment is completed. Requires the `learner` '
             .'role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'assessment',
@@ -353,7 +353,7 @@ class ReadinessIntelligenceEndpoints
         summary: 'Save baseline assessment progress',
         description: 'Persists partial progress and/or responses for one of the learner\'s own baseline '
             .'assessments without completing it. Both fields are optional. Requires the `learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'assessment',
@@ -401,7 +401,7 @@ class ReadinessIntelligenceEndpoints
         description: 'Submits the learner\'s answers for one of their own baseline assessments, completing '
             .'it and computing the result. At least one response is required; each response must carry a '
             .'`question_id` and an `answer`. Requires the `learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'assessment',
@@ -464,7 +464,7 @@ class ReadinessIntelligenceEndpoints
             .'permitted scope values; anything else is rejected with `ASSISTANT_INTENT_NOT_ALLOWED`. The '
             .'assistant reply is relayed but never persisted. Returns 201 because an interaction resource '
             .'is created. Requires the `learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -538,7 +538,7 @@ class ReadinessIntelligenceEndpoints
             .'unsafe, irrelevant, unfair or incorrect, with an optional reason. Ownership is enforced by a '
             .'scoped lookup, so a non-owned id is indistinguishable from a non-existent one. Requires the '
             .'`learner` role.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'interaction',

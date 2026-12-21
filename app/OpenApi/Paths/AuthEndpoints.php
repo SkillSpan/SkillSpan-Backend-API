@@ -206,7 +206,8 @@ class AuthEndpoints
         operationId: 'authLogin',
         tags: ['Authentication'],
         summary: 'Log in (individual accounts)',
-        description: 'Authenticates an account and issues a Sanctum bearer token. After 5 failed attempts '
+        description: 'Authenticates an account and sets an HttpOnly session cookie. The JSON body exposes a Bearer token only '
+            .'when AUTH_COOKIE_EXPOSE_TOKEN is enabled. Requires JSON from a trusted browser origin. After 5 failed attempts '
             .'the caller is locked out for 5 minutes (HTTP 429 with Retry-After). Throttled to 20 requests per minute.',
         requestBody: new OA\RequestBody(
             required: true,
@@ -228,14 +229,17 @@ class AuthEndpoints
                             type: 'object',
                             properties: [
                                 new OA\Property(property: 'user', ref: '#/components/schemas/User'),
-                                new OA\Property(property: 'token', type: 'string', example: '1|abcdefghijklmnopqrstuvwxyz0123456789'),
-                                new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'),
+                                new OA\Property(property: 'auth_mode', type: 'string', example: 'http_only_cookie'),
+                                new OA\Property(property: 'token', type: 'string', description: 'Present only when AUTH_COOKIE_EXPOSE_TOKEN is enabled.'),
+                                new OA\Property(property: 'token_type', type: 'string', description: 'Present only with token.', example: 'Bearer'),
                             ],
                         ),
                     ],
                 ),
             ),
             new OA\Response(response: 422, description: 'Invalid credentials or inactive account.', content: new OA\JsonContent(ref: '#/components/schemas/ValidationErrorResponse')),
+            new OA\Response(response: 415, description: 'Login requires a JSON request.', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 419, description: 'Browser origin is not trusted.', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
             new OA\Response(response: 429, description: 'Too many login attempts.'),
         ],
     )]
@@ -247,7 +251,7 @@ class AuthEndpoints
         tags: ['Authentication'],
         summary: 'Log in or register with Google',
         description: 'Verifies a Google ID token server-side, then logs in or creates an individual learner '
-            .'account. Consent flags are only enforced on the account-creation path.',
+            .'account and sets an HttpOnly session cookie. Consent flags are only enforced on the account-creation path.',
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -272,8 +276,9 @@ class AuthEndpoints
                             type: 'object',
                             properties: [
                                 new OA\Property(property: 'user', ref: '#/components/schemas/User'),
-                                new OA\Property(property: 'token', type: 'string'),
-                                new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'),
+                                new OA\Property(property: 'auth_mode', type: 'string', example: 'http_only_cookie'),
+                                new OA\Property(property: 'token', type: 'string', description: 'Present only when AUTH_COOKIE_EXPOSE_TOKEN is enabled.'),
+                                new OA\Property(property: 'token_type', type: 'string', description: 'Present only with token.', example: 'Bearer'),
                                 new OA\Property(property: 'is_new_user', type: 'boolean'),
                             ],
                         ),
@@ -281,6 +286,8 @@ class AuthEndpoints
                 ),
             ),
             new OA\Response(response: 422, description: 'Invalid Google credential.', content: new OA\JsonContent(ref: '#/components/schemas/ValidationErrorResponse')),
+            new OA\Response(response: 415, description: 'Login requires a JSON request.', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 419, description: 'Browser origin is not trusted.', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
         ],
     )]
     public function loginWithGoogle(): void {}
@@ -290,7 +297,7 @@ class AuthEndpoints
         operationId: 'authLoginOrganization',
         tags: ['Authentication'],
         summary: 'Log in (organization administrator accounts)',
-        description: 'Organization-scoped login. Rejects individual accounts, and blocks accounts whose '
+        description: 'Organization-scoped login that sets an HttpOnly session cookie. Rejects individual accounts, and blocks accounts whose '
             .'organization is still pending or rejected. Throttled to 20 requests per minute.',
         requestBody: new OA\RequestBody(
             required: true,
@@ -313,14 +320,18 @@ class AuthEndpoints
                             properties: [
                                 new OA\Property(property: 'user', ref: '#/components/schemas/User'),
                                 new OA\Property(property: 'organizations', type: 'array', items: new OA\Items(ref: '#/components/schemas/Organization')),
-                                new OA\Property(property: 'token', type: 'string'),
-                                new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'),
+                                new OA\Property(property: 'redirect_url', type: 'string', example: '/company/dashboard'),
+                                new OA\Property(property: 'auth_mode', type: 'string', example: 'http_only_cookie'),
+                                new OA\Property(property: 'token', type: 'string', description: 'Present only when AUTH_COOKIE_EXPOSE_TOKEN is enabled.'),
+                                new OA\Property(property: 'token_type', type: 'string', description: 'Present only with token.', example: 'Bearer'),
                             ],
                         ),
                     ],
                 ),
             ),
             new OA\Response(response: 422, description: 'Not an organization account, pending/rejected organization, or invalid credentials.', content: new OA\JsonContent(ref: '#/components/schemas/ValidationErrorResponse')),
+            new OA\Response(response: 415, description: 'Login requires a JSON request.', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 419, description: 'Browser origin is not trusted.', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
             new OA\Response(response: 429, description: 'Too many login attempts.'),
         ],
     )]
@@ -469,7 +480,7 @@ class AuthEndpoints
         summary: 'Log out of the current device',
         description: 'Revokes only the Sanctum token used for this request and marks the matching '
             .'auth session revoked. Requires authentication.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -498,7 +509,7 @@ class AuthEndpoints
         summary: 'Log out of all devices',
         description: 'Revokes every Sanctum token belonging to the user, including the one used for this '
             .'request, and records the revocation on every active auth session.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,

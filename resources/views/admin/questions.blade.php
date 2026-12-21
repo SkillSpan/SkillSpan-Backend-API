@@ -562,6 +562,7 @@
         </span>
         Profile
       </a>
+      @include('admin.partials.api-docs-link')
     </nav>
 
     @include('admin.partials.user-card')

@@ -17,7 +17,7 @@ class ProfileReferenceSkillsEndpoints
             .'Returns 201 when a new row is created and 200 when an existing row is updated. The profile is '
             .'always resolved from the authenticated user — there is no {user} route param. Protected by '
             .'auth:sanctum + account.active + role:learner.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -81,7 +81,7 @@ class ProfileReferenceSkillsEndpoints
         summary: 'Retrieve the authenticated learner profile',
         description: 'Returns the learner\'s own StudentProfile. Returns 404 when no profile row exists for the '
             .'account yet. Protected by auth:sanctum + account.active + role:learner.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -120,7 +120,7 @@ class ProfileReferenceSkillsEndpoints
             .'Changing primary_career_role_id closes the previous career-goal history entry, opens a new one and '
             .'dispatches a skill-data-changed event for intelligence recalculation. Returns 404 when no profile '
             .'exists yet. Protected by auth:sanctum + account.active + role:learner.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -329,7 +329,7 @@ class ProfileReferenceSkillsEndpoints
         summary: 'Retrieve the skills taxonomy',
         description: 'Returns all active skills with their taxonomy information (aliases, parent, children and '
             .'related career roles). Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -359,7 +359,7 @@ class ProfileReferenceSkillsEndpoints
         description: 'Returns learner skill rows. Non-admin callers always receive their own matrix; only an '
             .'administrator may query another learner\'s matrix via learner_id. career_role_id filters to skills '
             .'linked to that career role. Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'learner_id',
@@ -406,7 +406,7 @@ class ProfileReferenceSkillsEndpoints
             .'caller may only write their own rows; attempting to write another learner\'s row returns 403. '
             .'source_contributions is a structured object/array, not a JSON-encoded string. Protected by '
             .'auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -466,7 +466,7 @@ class ProfileReferenceSkillsEndpoints
             .'caller can only see and update their own rows; another learner\'s id is treated as not found (404) '
             .'rather than 403, so the endpoint does not confirm the id exists. calculated_at is server-managed '
             .'and cannot be set by the client. Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -526,7 +526,7 @@ class ProfileReferenceSkillsEndpoints
             .'the client. A skill that is not on the caller\'s list (or does not exist) returns 404 and deletes '
             .'nothing, and no other learner\'s rows are ever affected. Protected by auth:sanctum + account.active '
             .'+ role:learner.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'skill',

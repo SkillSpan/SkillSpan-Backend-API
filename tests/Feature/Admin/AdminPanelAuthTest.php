@@ -89,6 +89,26 @@ class AdminPanelAuthTest extends TestCase
         $this->get('/admin/organizations')->assertRedirect(route('login'));
     }
 
+    public function test_admin_can_see_the_documentation_sidebar_link(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->get('/admin/organizations')
+            ->assertOk()
+            ->assertSee(route('l5-swagger.default.api'))
+            ->assertSee('API Documentation');
+
+        $this->get('/api/documentation')->assertRedirect(route('api-docs.login'));
+    }
+
+    public function test_mentor_panel_does_not_show_the_documentation_link(): void
+    {
+        $this->actingAs($this->mentor())
+            ->get('/admin/profile')
+            ->assertOk()
+            ->assertDontSee('API Documentation');
+    }
+
     public function test_the_login_page_renders(): void
     {
         $this->get('/admin/login')

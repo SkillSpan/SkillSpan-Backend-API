@@ -385,6 +385,7 @@
         <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
         Profile
       </a>
+      @include('admin.partials.api-docs-link')
     </nav>
 
     @include('admin.partials.user-card')

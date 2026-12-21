@@ -16,7 +16,7 @@ class ProjectEndpoints
             .'non-confidentiality-blocked projects). The catalog is ordered by `created_at` descending, '
             .'then `id` descending, so pagination is deterministic. A learner without a student profile '
             .'receives 422. Protected by auth:sanctum + account.active + role:learner.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'search',
@@ -146,7 +146,7 @@ class ProjectEndpoints
             .'`eligibility` and `capacity_state` blocks (computed by ProjectEligibilityService and '
             .'ProjectCapacityPolicy respectively). A learner without a student profile receives 422. Protected '
             .'by auth:sanctum + account.active + role:learner.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',
@@ -202,7 +202,7 @@ class ProjectEndpoints
             .'company_sponsored project on behalf of a company; otherwise they are ignored. Date ordering '
             .'(end >= start, deadline <= start) is validated by the service against the final state. Protected '
             .'by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -331,7 +331,7 @@ class ProjectEndpoints
             .'re-evaluated when the type actually changes. The `version` column is bumped only when a '
             .'matching-relevant field changed. Authorization (owner or platform admin) is enforced by '
             .'ProjectLifecycleService. Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',
@@ -466,7 +466,7 @@ class ProjectEndpoints
             .'complete: when required fields are missing the status is left untouched and every missing piece '
             .'is reported at once (code PROJECT_INCOMPLETE). Takes no request body. Authorization (owner or '
             .'platform admin) is enforced by ProjectLifecycleService. Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',
@@ -528,7 +528,7 @@ class ProjectEndpoints
         description: 'Moves a project from approved to open. This is the step that makes a project discoverable '
             .'and lets matching and applications operate. Takes no request body. Authorization (owner or '
             .'platform admin) is enforced by ProjectLifecycleService. Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',
@@ -590,7 +590,7 @@ class ProjectEndpoints
             .'and is not opened automatically. An optional `reason` is recorded in the audit trail. The caller '
             .'must be a platform administrator. Ownership is NOT a barrier: an administrator may approve a '
             .'project they own. Protected by auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',
@@ -661,7 +661,7 @@ class ProjectEndpoints
             .'decision; when it is missing or blank the service returns 422 with code PROJECT_REASON_REQUIRED. '
             .'The caller must be a platform administrator (ownership is not a barrier). Protected by '
             .'auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',
@@ -732,7 +732,7 @@ class ProjectEndpoints
         description: 'Moves a project from submitted to rejected. An optional `reason` is recorded in the audit '
             .'trail. The caller must be a platform administrator (ownership is not a barrier). Protected by '
             .'auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',
@@ -806,7 +806,7 @@ class ProjectEndpoints
             .'returns 503 (code INTELLIGENCE_NOT_CONFIGURED) rather than a fabricated result. The top-level '
             .'`request_id` is the caller\'s X-Request-ID, while `data.request_id` is the snapshot correlation '
             .'id sent to the Data Science service. Protected by auth:sanctum + account.active + role:learner.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',

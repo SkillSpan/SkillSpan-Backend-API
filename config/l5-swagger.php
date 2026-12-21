@@ -37,10 +37,10 @@ return [
             'oauth2_callback' => 'api/oauth2-callback',
 
             'middleware' => [
-                'api' => [],
-                'asset' => [],
-                'docs' => [],
-                'oauth2_callback' => [],
+                'api' => ['web', 'api-docs.auth'],
+                'asset' => ['web', 'api-docs.auth'],
+                'docs' => ['web', 'api-docs.auth'],
+                'oauth2_callback' => ['web', 'api-docs.auth'],
             ],
 
             'group_options' => [],

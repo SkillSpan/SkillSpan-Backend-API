@@ -15,7 +15,7 @@ class AdminEndpoints
             .'newest first, with the reviewing administrator eager-loaded as `verifier`. Optionally filtered '
             .'by verification status; any other status value is ignored rather than rejected. Server-side '
             .'paginated. Protected by auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'status',
@@ -112,7 +112,7 @@ class AdminEndpoints
         description: 'Returns a single organization request, including the reviewer and a link to the uploaded '
             .'proof document so the administrator can review it before deciding. Protected by auth:sanctum + '
             .'account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'organization',
@@ -197,7 +197,7 @@ class AdminEndpoints
             .'stored `mime_type` of the file (for example `application/pdf` or `image/png`), not always '
             .'`application/octet-stream`. Returns 404 when the organization has no proof record or the file is '
             .'no longer present on the configured disk. Protected by auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'organization',
@@ -242,7 +242,7 @@ class AdminEndpoints
             .'email. Only a `pending` organization can be approved; an already-reviewed one returns 422. An '
             .'organization with no proof document cannot be approved. Takes no request body. Protected by '
             .'auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'organization',
@@ -317,7 +317,7 @@ class AdminEndpoints
             .'optional reason in the audit trail and notifies the organization\'s administrators by email. Only '
             .'a `pending` organization can be rejected; an already-reviewed one returns 422. Protected by '
             .'auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'organization',
@@ -386,7 +386,7 @@ class AdminEndpoints
             .'ignored. Server-side paginated (`per_page` is clamped to 1–100, default 15). Each project also '
             .'carries the admin-only `is_editable`, `project_roles` and `eligibility_constraints` fields. '
             .'Protected by auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'q',
@@ -546,7 +546,7 @@ class AdminEndpoints
         description: 'Returns a single project with the relations the detail screen renders, plus the admin-only '
             .'`is_editable`, `project_roles` and `eligibility_constraints` fields. Protected by auth:sanctum + '
             .'account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',
@@ -623,7 +623,7 @@ class AdminEndpoints
             .'company_sponsored project on behalf of a company; otherwise they are ignored. Date ordering '
             .'(end >= start, deadline <= start) is validated by the service against the final state. Protected '
             .'by auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -752,7 +752,7 @@ class AdminEndpoints
             .'wholesale. Only a project in `draft` or `changes_requested` may be edited; an approved or open '
             .'project is refused with PROJECT_NOT_EDITABLE. Authorization (owner or platform administrator) is '
             .'enforced by ProjectLifecycleService. Protected by auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',
@@ -894,7 +894,7 @@ class AdminEndpoints
             .'is the one defined here. An optional `reason` is forwarded to ProjectLifecycleService and recorded. '
             .'A project that has already reached a final state (cancelled/archived) is reported as such rather '
             .'than silently re-cancelled. Protected by auth:sanctum + account.active + admin.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'project',

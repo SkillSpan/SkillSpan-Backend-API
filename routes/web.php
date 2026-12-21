@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\AdminProjectLifecycleController;
 use App\Http\Controllers\Web\AdminQuestionController;
 use App\Http\Controllers\Web\AdminSpecializationController;
 use App\Http\Controllers\Web\AdminSupportController;
+use App\Http\Controllers\Web\ApiDocsAuthController;
 use App\Http\Controllers\Web\SkillsReferenceController;
 use App\Http\Controllers\Web\TestController;
 use App\Support\PanelAccess;
@@ -18,6 +19,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/api/documentation/login', [ApiDocsAuthController::class, 'show'])
+    ->name('api-docs.login');
+Route::post('/api/documentation/login', [ApiDocsAuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('api-docs.login.submit');
+Route::post('/api/documentation/logout', [ApiDocsAuthController::class, 'logout'])
+    ->name('api-docs.logout');
 
 if (app()->environment('local')) {
     Route::get('/test-register', [TestController::class, 'showRegisterForm'])->name('test.register');

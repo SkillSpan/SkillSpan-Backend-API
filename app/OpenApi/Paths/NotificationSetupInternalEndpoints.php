@@ -14,7 +14,7 @@ class NotificationSetupInternalEndpoints
         description: 'Returns the authenticated user\'s own notifications, newest first, paginated '
             .'(20 per page). Every row is scoped to the caller\'s user_id, so a user can never read '
             .'another user\'s feed. Requires an active account.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'category', in: 'query', required: false, description: 'Filter by notification category.', schema: new OA\Schema(type: 'string', maxLength: 100, example: 'application')),
             new OA\Parameter(name: 'unread_only', in: 'query', required: false, description: 'When truthy, only unread notifications are returned.', schema: new OA\Schema(type: 'boolean', example: true)),
@@ -56,7 +56,7 @@ class NotificationSetupInternalEndpoints
         summary: 'Get the caller\'s unread notification count',
         description: 'Cheap polling endpoint for the unread badge. Optionally scoped to a single '
             .'category. Requires an active account.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'category', in: 'query', required: false, description: 'Count unread notifications in this category only.', schema: new OA\Schema(type: 'string', maxLength: 100, example: 'application')),
         ],
@@ -90,7 +90,7 @@ class NotificationSetupInternalEndpoints
         description: 'Marks every unread notification belonging to the authenticated user as read, '
             .'optionally limited to a single category. Returns how many rows were affected. '
             .'Requires an active account.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: false,
             content: new OA\JsonContent(
@@ -129,7 +129,7 @@ class NotificationSetupInternalEndpoints
         description: 'Returns the explicit preference rows for the authenticated user (rows only, not '
             .'defaults — absence of a row means the category/channel is enabled). Ordered by category. '
             .'Requires an active account.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -167,7 +167,7 @@ class NotificationSetupInternalEndpoints
         description: 'Creates or updates the preference row for the given category/channel pair. '
             .'Channels are constrained to the ones the system actually dispatches on. Requires an '
             .'active account.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -214,7 +214,7 @@ class NotificationSetupInternalEndpoints
         description: 'Marks a single notification belonging to the authenticated user as read. The row '
             .'is matched by id AND user_id, so a notification that does not exist or belongs to someone '
             .'else returns the same 404. Requires an active account.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'notification', in: 'path', required: true, description: 'Notification id.', schema: new OA\Schema(type: 'integer', example: 42)),
         ],

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\AuthenticateApiDocs;
 use App\Http\Middleware\AuthenticateFromHttpOnlyCookie;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureOrganizationIsApproved;
@@ -44,12 +45,19 @@ return Application::configure(basePath: dirname(__DIR__))
             'mentor' => EnsureUserIsMentor::class,
             'organization.approved' => EnsureOrganizationIsApproved::class,
             'account.active' => EnsureAccountIsActive::class,
+            'api-docs.auth' => AuthenticateApiDocs::class,
         ]);
 
         $middleware->api(prepend: [AuthenticateFromHttpOnlyCookie::class]);
         $middleware->append(AddSecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // API callers (including Swagger's "Try it out") must receive JSON
+        // errors even when they did not explicitly send Accept: application/json.
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request, Throwable $e): bool => $request->is('api/v1/*') || $request->expectsJson()
+        );
+
         $exceptions->report(function (QueryException $e): bool {
             Log::error('Unhandled database query failure.', [
                 'connection' => $e->getConnectionName(),

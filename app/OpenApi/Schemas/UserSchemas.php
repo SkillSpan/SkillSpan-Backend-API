@@ -53,12 +53,16 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'availability', type: 'string', nullable: true),
         new OA\Property(property: 'weekly_availability_hours', type: 'number', format: 'float', nullable: true, example: 20),
         new OA\Property(property: 'preferred_work_type', type: 'string', nullable: true),
+        new OA\Property(property: 'primary_career_role_id', type: 'integer', nullable: true),
         new OA\Property(property: 'visibility', type: 'string', enum: ['public', 'organization_only', 'private'], nullable: true),
         new OA\Property(property: 'completeness_percent', type: 'integer', example: 71),
         new OA\Property(property: 'enrollment_status', type: 'string', nullable: true),
         new OA\Property(property: 'graduation_status', type: 'string', nullable: true),
         new OA\Property(property: 'graduation_date', type: 'string', format: 'date', nullable: true),
         new OA\Property(property: 'updated_at', type: 'string', format: 'date-time', nullable: true),
+        new OA\Property(property: 'has_avatar', type: 'boolean'),
+        new OA\Property(property: 'avatar_url', type: 'string', nullable: true),
+        new OA\Property(property: 'avatar_updated_at', type: 'string', format: 'date-time', nullable: true),
     ],
 )]
 #[OA\Schema(

@@ -18,7 +18,7 @@ class ConversationEndpoints
             .'connection must still be `pending` or `active`; a disconnected connection returns 422. '
             .'No request body is accepted — the conversation is derived entirely from the connection. '
             .'Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'connection',
@@ -55,7 +55,7 @@ class ConversationEndpoints
             .'mentor or as student, most recently active first (`last_message_at` descending). Each '
             .'conversation includes its connection and the two participants. Results are paginated using '
             .'the configured page size. Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -96,7 +96,7 @@ class ConversationEndpoints
         description: 'Returns one conversation together with its connection. The caller must be one of the '
             .'two participants, otherwise 403 (`UNAUTHORIZED_CONVERSATION`). Protected by auth:sanctum '
             .'+ account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'conversation',
@@ -133,7 +133,7 @@ class ConversationEndpoints
             .'reappears in the caller\'s list as soon as a new message arrives. Hiding twice is idempotent. '
             .'The caller must be one of the two participants, otherwise 403 (`UNAUTHORIZED_CONVERSATION`). '
             .'Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'conversation',
@@ -171,7 +171,7 @@ class ConversationEndpoints
             .'conversation must still be active (422). The body is validated against the configured '
             .'`communication.message_max_length` and is also re-checked in the service. Protected by '
             .'auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'conversation',
@@ -217,7 +217,7 @@ class ConversationEndpoints
         summary: 'List the messages of a conversation',
         description: 'Returns the conversation messages, newest first, paginated. The caller must be a '
             .'participant (403). Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'conversation',
@@ -268,7 +268,7 @@ class ConversationEndpoints
         description: 'Marks every unread message sent by the other participant as read (setting `read_at` '
             .'and `read_by` to the caller) and returns how many rows were affected. The caller must be a '
             .'participant (403). Protected by auth:sanctum + account.active. No request body is required.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'conversation',
@@ -312,7 +312,7 @@ class ConversationEndpoints
             .'from the other participant that the caller has not read yet, the last message timestamp and a '
             .'short preview, and when the conversation retention window expires. The caller must be a '
             .'participant (403). Protected by auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'conversation',
@@ -363,7 +363,7 @@ class ConversationEndpoints
             .'audit trail. The other participant is notified (honouring their preferences). The caller must '
             .'be a participant (403) and the conversation must still be active (422). Protected by '
             .'auth:sanctum + account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'conversation',
@@ -410,7 +410,7 @@ class ConversationEndpoints
         description: 'Returns only the messages with `message_type` = `chatbot` in the conversation, newest '
             .'first, paginated. The caller must be a participant (403). Protected by auth:sanctum + '
             .'account.active.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'conversation',

@@ -117,6 +117,10 @@
 </head>
 
 <body @if(config('l5-swagger.defaults.ui.display.dark_mode')) id="dark-mode" @endif>
+<form method="post" action="{{ route('api-docs.logout') }}" style="position:absolute;right:20px;top:16px;z-index:10">
+    @csrf
+    <button type="submit" style="padding:8px 14px;border:0;border-radius:6px;background:#1769dc;color:#fff;cursor:pointer">Sign out</button>
+</form>
 <div id="swagger-ui"></div>
 
 <script src="{{ l5_swagger_asset($documentation, 'swagger-ui-bundle.js') }}">
@@ -142,6 +146,13 @@
 
             requestInterceptor: function(request) {
                 request.headers['X-CSRF-TOKEN'] = '{{ csrf_token() }}';
+                if (request.url.includes('/api/v1/')) {
+                    request.headers['Accept'] = 'application/json';
+                    request.credentials = 'include';
+                    if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase())) {
+                        request.headers['X-Requested-With'] = 'XMLHttpRequest';
+                    }
+                }
                 return request;
             },
 

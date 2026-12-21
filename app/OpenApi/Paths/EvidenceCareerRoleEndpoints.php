@@ -26,7 +26,7 @@ class EvidenceCareerRoleEndpoints
             ."\n\n".'**Duplicates.** The same learner + skill + evidence type + reference is rejected with 409. '
             ."\n\n".'`source` is NOT the evidence type: it is the weighted skill-evaluation channel and stays '
             .'`certificate` for every learner submission.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType(
@@ -81,7 +81,7 @@ class EvidenceCareerRoleEndpoints
             .'eager-loaded. The optional `status` query parameter narrows the list to a single state; an unknown '
             .'value is a 422. Records belonging to another learner are never returned: the ownership check is '
             .'part of the query.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'status',
@@ -118,7 +118,7 @@ class EvidenceCareerRoleEndpoints
         description: 'Administrators can access any evidence record. Other users can only access evidence that '
             .'belongs to their own student profile — the ownership check is part of the query, so another '
             .'learner\'s record is indistinguishable from a missing one (404).',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Evidence record id.', schema: new OA\Schema(type: 'integer'), example: 301),
         ],
@@ -152,7 +152,7 @@ class EvidenceCareerRoleEndpoints
             .'intelligence recalculation for the learner. Only evidence still awaiting a decision (`pending` or '
             .'`revision`) can be reviewed; a terminal record (`verified`, `rejected`, `expired`) is refused with '
             .'`422 INVALID_EVIDENCE_TRANSITION` rather than silently rewritten (SRS BR-EVA-06).',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Evidence record id.', schema: new OA\Schema(type: 'integer'), example: 301),
         ],
@@ -207,7 +207,7 @@ class EvidenceCareerRoleEndpoints
             .'Ordering is applied before pagination and is total, so a role can never appear on two pages or be '
             .'skipped. Each item carries a `skills_count`. The response echoes (or generates) a `request_id`, '
             .'also returned in the `X-Request-ID` header.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(
                 name: 'specialization_id',
@@ -277,7 +277,7 @@ class EvidenceCareerRoleEndpoints
             .'A role that is approved but currently INACTIVE (`is_active = false`, i.e. not offered to learners) '
             .'is still returned: deactivating a role only removes it from the pickers, it must never lock a '
             .'learner or a project out of a role they already reference. The response echoes a `request_id`.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Career role id.', schema: new OA\Schema(type: 'integer'), example: 3),
         ],
@@ -312,7 +312,7 @@ class EvidenceCareerRoleEndpoints
             .'snapshot metadata. Unknown ids return `CAREER_ROLE_NOT_FOUND`, non-approved roles return '
             .'`CAREER_ROLE_NOT_APPROVED`, and an approved role without required skills returns '
             .'`CAREER_ROLE_NO_SKILLS`. The response echoes a `request_id`.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Career role id.', schema: new OA\Schema(type: 'integer'), example: 3),
         ],
@@ -348,7 +348,7 @@ class EvidenceCareerRoleEndpoints
             .'deactivated later silently leaves the list while its saved row is kept, so it comes back if the '
             .'role is reactivated. '
             ."\n\n".'The list is per account — one user never sees another user\'s saves.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         responses: [
             new OA\Response(
                 response: 200,
@@ -394,7 +394,7 @@ class EvidenceCareerRoleEndpoints
             .'still answers 200, so a double click is harmless. '
             ."\n\n".'Only approved, active roles can be saved — a draft or retired role is refused with 422 instead of '
             .'being stored.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Career role id.', schema: new OA\Schema(type: 'integer'), example: 12),
         ],
@@ -433,7 +433,7 @@ class EvidenceCareerRoleEndpoints
         summary: 'Remove a career role from the saved list',
         description: 'Removes the saved row for the caller. Idempotent: removing a role that was never saved still '
             .'answers 200 with `is_saved: false`, so the client never has to guess the previous state.',
-        security: [['bearerAuth' => []]],
+        security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Career role id.', schema: new OA\Schema(type: 'integer'), example: 12),
         ],
