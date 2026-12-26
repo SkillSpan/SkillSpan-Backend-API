@@ -54,6 +54,8 @@
       .swagger-ui .opblock .opblock-summary-description { flex: 1 0 100%; min-width: 0; }
       .swagger-ui .dialog-ux .modal-ux { width: calc(100% - 24px); max-height: calc(100dvh - 24px); overflow: auto; }
       .swagger-ui .scheme-container .schemes { flex-wrap: wrap; gap: 12px; }
+      .swagger-ui .schemes-server-container { min-width: 0; max-width: 100%; }
+      .swagger-ui .servers > label { display: block; margin: 0; }
       .swagger-ui .opblock-section, .swagger-ui .responses-wrapper { overflow-x: auto; }
     }
 </style>
