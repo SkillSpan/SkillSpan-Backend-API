@@ -94,6 +94,33 @@ class AdminPanelAuthTest extends TestCase
         $this->get('/')->assertRedirect(route('login'));
     }
 
+    public function test_admin_root_accepts_a_provisioned_username(): void
+    {
+        $this->get('/admin/')->assertOk()->assertSee('Email or username');
+
+        $this->artisan('admin:create-panel-user', [
+            'username' => 'DocumentationOperator',
+            'email' => 'operator@example.invalid',
+        ])->expectsQuestion('Admin password', 'example-test-password')
+            ->expectsQuestion('Confirm admin password', 'example-test-password')
+            ->assertSuccessful();
+
+        $this->post('/admin/login', [
+            'email' => 'DocumentationOperator',
+            'password' => 'example-test-password',
+        ])->assertRedirect(route('admin.organizations'));
+
+        $user = User::where('email', 'operator@example.invalid')->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+        $this->assertTrue($user->hasRole('admin'));
+        $this->get('/admin')->assertRedirect(route('admin.organizations'));
+
+        $this->artisan('admin:create-panel-user', [
+            'username' => 'AnotherOperator',
+            'email' => 'operator@example.invalid',
+        ])->assertFailed();
+    }
+
     public function test_active_admin_opening_login_is_sent_to_the_panel(): void
     {
         $this->post('/admin/login', [

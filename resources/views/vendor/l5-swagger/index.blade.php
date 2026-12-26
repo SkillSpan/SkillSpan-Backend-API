@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $documentationTitle }}</title>
     <link rel="stylesheet" type="text/css" href="{{ l5_swagger_asset($documentation, 'swagger-ui.css') }}">
     <link rel="icon" type="image/png" href="{{ l5_swagger_asset($documentation, 'favicon-32x32.png') }}" sizes="32x32"/>
@@ -23,6 +24,37 @@
     body {
       margin:0;
       background: #fafafa;
+    }
+    .docs-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px clamp(12px, 4vw, 32px);
+      background: #0c1834;
+      color: white;
+      font: 600 15px system-ui, sans-serif;
+    }
+    .docs-banner button {
+      padding: 9px 14px;
+      min-height: 44px;
+      border: 0;
+      border-radius: 6px;
+      background: #1769dc;
+      color: white;
+      cursor: pointer;
+      font: inherit;
+    }
+    @media (max-width: 600px) {
+      .swagger-ui .wrapper { padding-inline: 12px; }
+      .swagger-ui .info .title { font-size: 26px; }
+      .swagger-ui .opblock .opblock-summary { flex-wrap: wrap; }
+      .swagger-ui .opblock .opblock-summary-path { min-width: 0; overflow-wrap: anywhere; }
+      .swagger-ui .opblock .opblock-summary-description { flex: 1 0 100%; min-width: 0; }
+      .swagger-ui .dialog-ux .modal-ux { width: calc(100% - 24px); max-height: calc(100dvh - 24px); overflow: auto; }
+      .swagger-ui .scheme-container .schemes { flex-wrap: wrap; gap: 12px; }
+      .swagger-ui .opblock-section, .swagger-ui .responses-wrapper { overflow-x: auto; }
     }
 </style>
     @if(config('l5-swagger.defaults.ui.display.dark_mode'))
@@ -117,10 +149,13 @@
 </head>
 
 <body @if(config('l5-swagger.defaults.ui.display.dark_mode')) id="dark-mode" @endif>
-<form method="post" action="{{ route('api-docs.logout') }}" style="position:absolute;right:20px;top:16px;z-index:10">
-    @csrf
-    <button type="submit" style="padding:8px 14px;border:0;border-radius:6px;background:#1769dc;color:#fff;cursor:pointer">Sign out</button>
-</form>
+<header class="docs-banner">
+    <span>SkillSpan API Documentation</span>
+    <form method="post" action="{{ route('api-docs.logout') }}">
+        @csrf
+        <button type="submit">Sign out</button>
+    </form>
+</header>
 <div id="swagger-ui"></div>
 
 <script src="{{ l5_swagger_asset($documentation, 'swagger-ui-bundle.js') }}">
@@ -132,21 +167,22 @@
         const urls = [];
 
         @foreach($urlsToDocs as $title => $url)
-            urls.push({name: "{{ $title }}", url: "{{ $url }}"});
+            urls.push({name: {{ Js::from($title) }}, url: {{ Js::from($url) }}});
         @endforeach
 
         const ui = SwaggerUIBundle({
             dom_id: '#swagger-ui',
             urls: urls,
-            "urls.primaryName": "{{ $documentationTitle }}",
-            operationsSorter: {!! isset($operationsSorter) ? '"' . $operationsSorter . '"' : 'null' !!},
-            configUrl: {!! isset($configUrl) ? '"' . $configUrl . '"' : 'null' !!},
-            validatorUrl: {!! isset($validatorUrl) ? '"' . $validatorUrl . '"' : 'null' !!},
+            "urls.primaryName": {{ Js::from($documentationTitle) }},
+            operationsSorter: {{ Js::from($operationsSorter ?? null) }},
+            configUrl: {{ Js::from($configUrl ?? null) }},
+            validatorUrl: {{ Js::from($validatorUrl ?? null) }},
             oauth2RedirectUrl: "{{ route('l5-swagger.'.$documentation.'.oauth2_callback', [], $useAbsolutePath) }}",
 
             requestInterceptor: function(request) {
-                request.headers['X-CSRF-TOKEN'] = '{{ csrf_token() }}';
-                if (request.url.includes('/api/v1/')) {
+                const target = new URL(request.url, window.location.href);
+                if (target.origin === window.location.origin && target.pathname.startsWith('/api/v1/')) {
+                    request.headers['X-CSRF-TOKEN'] = {{ Js::from(csrf_token()) }};
                     request.headers['Accept'] = 'application/json';
                     request.credentials = 'include';
                     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase())) {
@@ -169,7 +205,7 @@
             docExpansion : "{!! config('l5-swagger.defaults.ui.display.doc_expansion', 'none') !!}",
             deepLinking: true,
             filter: {!! config('l5-swagger.defaults.ui.display.filter') ? 'true' : 'false' !!},
-            persistAuthorization: "{!! config('l5-swagger.defaults.ui.authorization.persist_authorization') ? 'true' : 'false' !!}",
+            persistAuthorization: {{ Js::from((bool) config('l5-swagger.defaults.ui.authorization.persist_authorization')) }},
 
         })
 

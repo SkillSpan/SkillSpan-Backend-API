@@ -301,8 +301,8 @@
     @csrf
 
     <div class="field">
-      <label for="email">Email</label>
-      <input id="email" name="email" type="email"
+      <label for="email">Email or username</label>
+      <input id="email" name="email" type="text" autocapitalize="none" spellcheck="false" maxlength="255"
              value="{{ old('email') }}" required autofocus
              autocomplete="username" placeholder="admin@example.com">
     </div>

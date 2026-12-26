@@ -35,7 +35,12 @@ if (app()->environment('local')) {
 Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])
     ->middleware('panel.session')
     ->name('login');
-Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login');
+Route::get('/admin', [AdminAuthController::class, 'showLoginForm'])
+    ->middleware('panel.session')
+    ->name('admin.home');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])
+    ->middleware('throttle:30,1,admin-login')
+    ->name('admin.login');
 
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])
     ->middleware('auth')

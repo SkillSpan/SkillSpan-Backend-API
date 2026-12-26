@@ -482,51 +482,11 @@
   .toast.err{background:var(--brick);}
   .toast.ok{background:var(--sage);}
 
-  @media (max-width:880px){
-    .app{flex-direction:column;}
-    .sidebar{position:sticky;top:0;left:0;width:100%;height:auto;z-index:40;box-shadow:none;
-      flex-direction:row;align-items:center;gap:10px;padding:10px 12px;overflow-x:auto;transition:none;}
-    .sidebar .brand{padding:0;margin:0;border:none;flex-shrink:0;}
-    .sidebar .brand .name, .sidebar .nav-section, .sidebar .sidebar-foot{display:none;}
-    .sidebar .nav{flex-direction:row;gap:4px;flex-shrink:0;}
-    .sidebar .nav-item{white-space:nowrap;padding:8px 11px;font-size:13px;flex-shrink:0;}
-    .sidebar .nav-item.active::before{display:none;}
-    .topbar{position:static;flex-wrap:wrap;}
-    .table-scroll td.actions-cell, .table-scroll thead th:last-child{box-shadow:-1px 0 0 var(--line);}
-  }
-  @media (max-width:520px){
-    .topbar{padding:10px 16px;gap:10px;}
-    .topbar .crumb > *:not(.cur){display:none;}
-    .topbar-right{gap:8px;min-width:0;flex:1;justify-content:flex-end;}
-    .topbar .search{min-width:0;flex:1;}
-    .topbar .search input{width:100%;min-width:0;}
-    .page-head h1{font-size:22px;}
-    .table-scroll td.actions-cell{white-space:normal;width:118px;min-width:118px;max-width:118px;}
-    .table-scroll td.actions-cell > *{margin:2px 0 2px 4px;}
-    .table-scroll thead th:last-child{width:118px !important;}
-    .filters .field{flex:1 1 100%;}
-    .filters input, .filters select{width:100%;min-width:0;}
-  }
-
-  .content{max-width:1320px;padding-left:24px;padding-right:24px;}
-  table{font-size:12.5px;min-width:0;}
-  thead th{padding:11px 7px;font-size:10.5px;letter-spacing:.03em;}
-  thead th:first-child, tbody td:first-child{padding-left:14px;}
-  tbody td{padding:12px 7px;}
-  td.title-cell{min-width:140px;}
-  td.mono{font-size:12px;}
-  .pill{font-size:11px;padding:2px 8px;}
-  .type-tag{font-size:10.5px;padding:2px 7px;display:inline-block;white-space:normal;max-width:82px;line-height:1.35;border-radius:8px;text-align:center;}
-  td .pill{white-space:normal;max-width:96px;line-height:1.35;border-radius:8px;text-align:center;}
-  td.actions-cell{padding-right:12px;}
-  td.actions-cell .row-btn{padding:4px 7px;font-size:11.5px;}
-  td.actions-cell, thead th:last-child{box-shadow:-1px 0 0 var(--line);}
-  thead th:last-child{padding-right:12px;}
-
   .brand .bolt{display:none !important;}
   .brand .name{font-weight:600;letter-spacing:-.01em;}
   .brand .name span{background:linear-gradient(180deg,#0491AF 0%,#034076 100%);-webkit-background-clip:text;background-clip:text;color:transparent !important;-webkit-text-fill-color:transparent;}
 </style>
+@include('admin.partials.responsive')
 </head>
 <body>
 
@@ -725,7 +685,7 @@
       <p id="status-line"></p>
 
       <div class="table-wrap">
-        <div class="table-scroll">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Projects table">
           <table>
             <thead>
               <tr>

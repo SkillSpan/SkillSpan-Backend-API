@@ -7,12 +7,12 @@ use App\Models\User;
 use App\Support\PanelAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class AdminAuthController extends Controller
 {
@@ -20,7 +20,7 @@ class AdminAuthController extends Controller
 
     private const DECAY_SECONDS = 60;
 
-    public function showLoginForm(Request $request): View|RedirectResponse
+    public function showLoginForm(Request $request): Response|RedirectResponse
     {
         $user = $request->user();
 
@@ -30,20 +30,20 @@ class AdminAuthController extends Controller
             );
         }
 
-        return view('admin.login');
+        return response()->view('admin.login')->header('Cache-Control', 'no-store, private');
     }
 
     public function login(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'max:1024'],
         ]);
 
-        $email = mb_strtolower(trim($validated['email']));
+        $identifier = mb_strtolower(trim($validated['email']));
         $password = $validated['password'];
 
-        $throttleKey = $email.'|'.$request->ip();
+        $throttleKey = 'panel-login:'.$identifier.'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
             throw ValidationException::withMessages([
@@ -52,21 +52,19 @@ class AdminAuthController extends Controller
             ]);
         }
 
-        $user = User::where('email', $email)->first();
+        $loginColumn = str_contains($identifier, '@') ? 'email' : 'panel_username';
+        $user = User::where($loginColumn, $identifier)->first();
 
         if (! $user) {
-            $this->reject($request, $throttleKey, 'no account for that email', [
-                'email' => $email,
-            ]);
+            $this->reject($request, $throttleKey, 'account not found', []);
 
             throw ValidationException::withMessages([
                 'email' => 'These credentials do not match our records.',
             ]);
         }
 
-        if (! Hash::check($password, $user->password)) {
+        if (! $user->password || ! Hash::check($password, $user->password)) {
             $this->reject($request, $throttleKey, 'wrong password', [
-                'email' => $email,
                 'user_id' => $user->id,
             ]);
 
@@ -87,7 +85,6 @@ class AdminAuthController extends Controller
 
         if ($refusal !== null) {
             $this->reject($request, $throttleKey, 'account not permitted', [
-                'email' => $email,
                 'user_id' => $user->id,
                 'status' => $user->status,
                 'roles' => $roles->all(),

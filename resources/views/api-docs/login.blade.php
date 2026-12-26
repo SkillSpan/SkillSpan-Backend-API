@@ -17,6 +17,10 @@
         input { width: 100%; padding: 12px 14px; border: 1px solid #cfdaec; border-radius: 9px; font: inherit; }
         input:focus { outline: 2px solid #8dbfff; border-color: #2482ec; }
         button { width: 100%; margin-top: 24px; padding: 13px; border: 0; border-radius: 9px; background: #1769dc; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+        @media (max-width: 480px) {
+            body { min-height: 100dvh; padding: 12px; }
+            main { padding: 24px 18px; }
+        }
         .error { padding: 11px 13px; border-radius: 8px; background: #fff0f0; color: #a72b2b; font-size: 14px; }
     </style>
 </head>
