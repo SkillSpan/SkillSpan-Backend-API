@@ -28,4 +28,5 @@ Thumbs.db
 
 *.md
 !README.md
+!/plan.md
 !docs/notes.md
