@@ -10,6 +10,23 @@ use OpenApi\Attributes as OA;
  * request bodies or response shapes. Replace each with a typed annotation
  * in the appropriate endpoint class as its contract is specified.
  */
+#[OA\Schema(
+    schema: 'RecommendationEventResponse',
+    required: ['data'],
+    properties: [
+        new OA\Property(
+            property: 'data',
+            required: ['id', 'status'],
+            properties: [
+                new OA\Property(property: 'id', description: 'Recommendation event ID.', type: 'integer', example: 30),
+                new OA\Property(property: 'status', description: 'Recommendation status.', type: 'string', example: 'generated'),
+                new OA\Property(property: 'rating', description: 'Recorded rating, included for rating events.', type: 'integer', maximum: 5, minimum: 1, nullable: true, example: 4),
+            ],
+            type: 'object',
+        ),
+    ],
+    type: 'object',
+)]
 class RouteInventoryEndpoints
 {
     #[OA\Delete(
@@ -1950,15 +1967,28 @@ class RouteInventoryEndpoints
         path: '/v1/recommendations/{recommendation}/events',
         operationId: 'routeInventory0105',
         tags: ['Recommendations'],
-        summary: 'Event recommendations events',
-        description: 'Event recommendations events. The response schema below shows the fields returned on success.',
+        summary: 'Record a recommendation event',
+        description: 'A rating event requires an integer from 1 to 5 and returns the recorded value in data.rating.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
             new OA\Parameter(name: 'recommendation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'Idempotency-Key', description: 'Must match idempotency_key in the request body.', in: 'header', required: true, schema: new OA\Schema(type: 'string')),
         ],
-        requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'event_type', type: 'string'), new OA\Property(property: 'version', type: 'string'), new OA\Property(property: 'idempotency_key', type: 'string'), new OA\Property(property: 'timestamp', type: 'string'), new OA\Property(property: 'reason', type: 'string'), new OA\Property(property: 'rating', type: 'integer')], required: ['event_type', 'version', 'idempotency_key', 'timestamp']))),
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(
+            required: ['event_type', 'version', 'idempotency_key', 'timestamp'],
+            properties: [
+                new OA\Property(property: 'event_type', type: 'string', enum: ['view', 'click', 'apply', 'save', 'hide', 'rating', 'restore']),
+                new OA\Property(property: 'version', type: 'string'),
+                new OA\Property(property: 'idempotency_key', type: 'string'),
+                new OA\Property(property: 'timestamp', type: 'string'),
+                new OA\Property(property: 'reason', type: 'string', nullable: true),
+                new OA\Property(property: 'rating', description: 'Required when event_type is rating.', type: 'integer', maximum: 5, minimum: 1, example: 4),
+            ],
+            type: 'object',
+        )),
         responses: [
-            new OA\Response(response: 201, description: 'Successful response.', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', type: 'object', additionalProperties: true)])),
+            new OA\Response(response: 200, description: 'Event already recorded. A retried rating event returns its original rating.', content: new OA\JsonContent(ref: '#/components/schemas/RecommendationEventResponse')),
+            new OA\Response(response: 201, description: 'Event recorded.', content: new OA\JsonContent(ref: '#/components/schemas/RecommendationEventResponse')),
             new OA\Response(response: 401, description: 'Unauthenticated.', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
             new OA\Response(response: 403, description: 'Access denied or account inactive.', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
             new OA\Response(response: 404, description: 'Resource not found.', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
