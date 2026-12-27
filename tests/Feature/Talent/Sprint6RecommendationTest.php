@@ -39,6 +39,31 @@ class Sprint6RecommendationTest extends TestCase
         $this->getJson('/api/v1/recommendations?type=assessment')->assertStatus(503)->assertJsonPath('status', 'service_unavailable');
     }
 
+    public function test_rating_event_returns_the_recorded_rating_on_creation_and_retry(): void
+    {
+        $role = Role::create(['name' => 'Learner', 'slug' => 'learner', 'description' => '']);
+        $student = User::forceCreate(['name' => 'Student', 'email' => 'rating-student@example.com', 'password' => 'secret', 'status' => 'active', 'email_verified_at' => now()]);
+        $student->roles()->attach($role->id);
+        $item = Recommendation::create([
+            'user_id' => $student->id, 'type' => 'assessment', 'candidate_type' => 'baseline_assessment',
+            'candidate_id' => 1, 'algorithm_version' => 'algorithm-v1', 'eligibility_state' => 'eligible',
+            'generated_at' => now(),
+        ]);
+        Sanctum::actingAs($student);
+
+        $url = '/api/v1/recommendations/'.$item->id.'/events';
+        $headers = ['Idempotency-Key' => 'rating-1'];
+        $body = [
+            'event_type' => 'rating', 'version' => 'algorithm-v1', 'timestamp' => now()->toIso8601String(),
+            'idempotency_key' => 'rating-1', 'rating' => 4,
+        ];
+
+        $created = $this->postJson($url, $body, $headers)->assertCreated()->assertJsonPath('data.rating', 4);
+        $this->postJson($url, array_replace($body, ['rating' => 5]), $headers)
+            ->assertOk()->assertJsonPath('data.id', $created->json('data.id'))->assertJsonPath('data.rating', 4);
+        $this->assertDatabaseCount('recommendation_events', 1);
+    }
+
     public function test_apply_event_requires_a_successful_project_application(): void
     {
         $role = Role::create(['name' => 'Learner', 'slug' => 'learner', 'description' => '']);

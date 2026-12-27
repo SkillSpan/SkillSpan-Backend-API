@@ -147,7 +147,13 @@ class Sprint6RecommendationController extends Controller
                 abort(409, 'Idempotency key was already used.');
             }
 
-            return response()->json(['data' => ['id' => $existing->id, 'status' => $item->status]]);
+            $event = ['id' => $existing->id, 'status' => $item->status];
+            if ($existing->event_type === 'rating') {
+                $metadata = json_decode($existing->metadata ?? '{}', true);
+                $event['rating'] = isset($metadata['rating']) ? (int) $metadata['rating'] : null;
+            }
+
+            return response()->json(['data' => $event]);
         }
 
         $event = DB::transaction(function () use ($request, $item, $data) {
@@ -169,7 +175,12 @@ class Sprint6RecommendationController extends Controller
             ]);
             $this->audit($request->user()->id, 'recommendation.'.$data['event_type'], 'recommendation', $item->id, null, ['event_id' => $id, 'version' => $data['version']], 'recommendation_feedback');
 
-            return ['id' => $id, 'status' => $status];
+            $event = ['id' => $id, 'status' => $status];
+            if ($data['event_type'] === 'rating') {
+                $event['rating'] = (int) $data['rating'];
+            }
+
+            return $event;
         });
 
         return response()->json(['data' => $event], 201);
