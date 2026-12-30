@@ -19,6 +19,7 @@ class ProjectResource extends JsonResource
         return [
             'id' => $project->id,
             'title' => $project->title,
+            ...array_filter($project->only(['title_ar', 'description_ar', 'objectives_ar', 'learning_outcomes_ar']), fn ($value) => filled($value)),
             'description' => $project->description,
             'type' => $project->type,
             'domain' => $project->domain,
@@ -64,6 +65,7 @@ class ProjectResource extends JsonResource
                     'id' => $role->id,
                     'title' => $role->title,
                     'description' => $role->description,
+                    ...array_filter($role->only(['title_ar', 'description_ar']), fn ($value) => filled($value)),
                 ])),
             'eligibility' => $this->eligibility,
             'capacity_state' => $this->capacityState,

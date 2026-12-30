@@ -112,6 +112,8 @@ class CompanyProjectController extends Controller
         if ($search !== '') {
             $query->where(function (Builder $inner) use ($search): void {
                 $inner->where('title', 'like', "%{$search}%")
+                    ->orWhere('title_ar', 'like', "%{$search}%")
+                    ->orWhere('description_ar', 'like', "%{$search}%")
                     ->orWhere('domain', 'like', "%{$search}%");
 
                 if (ctype_digit($search)) {
@@ -235,6 +237,7 @@ class CompanyProjectController extends Controller
                 'id' => $role->id,
                 'title' => $role->title,
                 'description' => $role->description,
+                ...array_filter($role->only(['title_ar', 'description_ar']), fn ($value) => filled($value)),
                 'is_active' => (bool) $role->is_active,
             ])
             ->all();

@@ -56,6 +56,10 @@ return [
         'file' => 'يجب أن يكون حجم :attribute بين :min و:max كيلوبايت.',
     ],
     'attributes' => [
+        'title_ar' => 'العنوان بالعربية', 'description_ar' => 'الوصف بالعربية',
+        'objectives_ar' => 'الأهداف بالعربية', 'learning_outcomes_ar' => 'مخرجات التعلم بالعربية',
+        'prerequisites_ar' => 'المتطلبات السابقة بالعربية', 'roles.*.title_ar' => 'عنوان الدور بالعربية',
+        'roles.*.description_ar' => 'وصف الدور بالعربية',
         'email' => 'البريد الإلكتروني', 'password' => 'كلمة المرور',
         'password_confirmation' => 'تأكيد كلمة المرور', 'current_password' => 'كلمة المرور الحالية',
         'phone' => 'رقم الهاتف', 'name' => 'الاسم', 'otp' => 'رمز التحقق', 'code' => 'الرمز',

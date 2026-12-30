@@ -186,6 +186,31 @@ class ProjectManagementWorkflowTest extends TestCase
         return $project->fresh();
     }
 
+    public function test_bilingual_draft_round_trips_and_legacy_updates_preserve_translations(): void
+    {
+        Sanctum::actingAs($this->user('arabic@test.com', 'company_admin', $this->organization()));
+        $payload = $this->payload([
+            'title_ar' => 'مشروع تجريبي',
+            'description_ar' => 'تنفيذ التطبيق',
+            'objectives_ar' => 'تعلم النشر',
+            'learning_outcomes' => ['Deploy'],
+            'learning_outcomes_ar' => ['النشر'],
+            'roles' => [['title' => 'Backend Developer', 'title_ar' => 'مطور خلفي', 'description_ar' => 'إدارة البيانات']],
+        ]);
+        $id = $this->postJson('/api/v1/projects', $payload, ['Accept-Language' => 'ar'])
+            ->assertCreated()->assertJsonPath('data.title', 'Pilot Project')
+            ->assertJsonPath('data.title_ar', 'مشروع تجريبي')
+            ->assertJsonPath('data.learning_outcomes_ar.0', 'النشر')
+            ->assertJsonPath('data.available_project_roles.0.description_ar', 'إدارة البيانات')->json('data.id');
+        $this->patchJson('/api/v1/projects/'.$id, ['roles' => [['title' => 'Backend Developer']]])
+            ->assertOk()->assertJsonPath('data.available_project_roles.0.title_ar', 'مطور خلفي')
+            ->assertJsonPath('data.description_ar', 'تنفيذ التطبيق');
+        $this->patchJson('/api/v1/projects/'.$id, ['title_ar' => str_repeat('س', 256), 'learning_outcomes_ar' => ['bad' => 1]])
+            ->assertUnprocessable()->assertJsonValidationErrors(['title_ar', 'learning_outcomes_ar']);
+        $this->patchJson('/api/v1/projects/'.$id, ['title_ar' => null])
+            ->assertOk()->assertJsonMissingPath('data.title_ar')->assertJsonPath('data.title', 'Pilot Project');
+    }
+
     public function test_an_authorized_company_representative_can_create_a_draft_project(): void
     {
         $organization = $this->organization();

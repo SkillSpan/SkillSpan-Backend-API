@@ -43,6 +43,27 @@ final class ArabicNotification
             $fields['body_ar'] = 'أصبح مشروع '.$match[1].' متاحاً للمتعلمين.';
         }
 
+        $template = match ($title) {
+            'New evaluation task' => ['/^A submission is ready for evaluation on (.+)\.$/u', 'يوجد تسليم جاهز للتقييم في مشروع $1.'],
+            'Evaluation needs a moderator' => ['/^No eligible evaluator was found for a submission on (.+)\.$/u', 'لم يتوفر مقيّم مؤهل لتسليم في مشروع $1.'],
+            'A moderation decision was recorded' => ['/^The evaluation for (.+) was reviewed\.$/u', 'تمت مراجعة تقييم مشروع $1.'],
+            'An evaluation you wrote was disputed' => ['/^The participant disputed the evaluation for (.+)\.$/u', 'اعترض المشارك على تقييم مشروع $1.'],
+            'Your project evaluation is ready' => ['/^The evaluation for (.+) was finalized\.$/u', 'اكتمل تقييم مشروع $1.'],
+            'Extension request received' => ['/^(.+) requested an extension on (.+)\.$/u', 'طلب $1 تمديد موعد $2.'],
+            'Extension approved', 'Extension rejected' => ['/^(.+): No reason was provided\.$/u', '$1: لم يُذكر سبب.'],
+            'New milestone added' => ['/^(.+) was added to (.+)\.$/u', 'أُضيفت مرحلة $1 إلى مشروع $2.'],
+            'Milestone updated' => ['/^(.+) was updated for (.+)\.$/u', 'تم تحديث مرحلة $1 في مشروع $2.'],
+            'New mentor connection request' => str_contains($body ?? '', ' for project: ')
+                ? ['/^(.+) wants to connect with you for project: (.+)\.$/u', 'يرغب $1 بالتواصل معك بخصوص مشروع $2.']
+                : ['/^(.+) wants to connect with you\.$/u', 'يرغب $1 بالتواصل معك.'],
+            'Mentor connection accepted', 'Mentor connection disconnected' => ['/^Connection status updated\.$/', 'تم تحديث حالة التواصل.'],
+            default => null,
+        };
+
+        if ($template && $body && preg_match($template[0], $body)) {
+            $fields['body_ar'] = preg_replace($template[0], $template[1], $body);
+        }
+
         return $fields;
     }
 }

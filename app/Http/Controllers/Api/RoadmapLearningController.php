@@ -43,6 +43,7 @@ class RoadmapLearningController extends Controller
         $this->authorizeAction($request, $action);
         $resources = $this->resources($action)->map(fn ($resource) => [
             'id' => $resource->id, 'title' => $resource->title, 'provider' => $resource->provider,
+            ...array_filter($resource->only(['title_ar', 'prerequisites_ar']), fn ($value) => filled($value)),
             'url' => $resource->url, 'language' => $resource->language,
             'level' => $resource->level, 'prerequisites' => $resource->prerequisites,
             'effort_hours' => $resource->effort_hours, 'validated_at' => $resource->validated_at,

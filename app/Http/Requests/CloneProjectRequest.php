@@ -17,6 +17,7 @@ class CloneProjectRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'title_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
             'title' => ['sometimes', 'nullable', 'string', 'max:255'],
             'capacity' => ['sometimes', 'integer', 'min:1', 'max:1000'],
             'start_date' => ['sometimes', 'nullable', 'date'],

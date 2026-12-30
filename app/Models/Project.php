@@ -97,9 +97,9 @@ class Project extends Model
         'confidentiality',
     ];
 
-    protected $fillable = ['organization_id', 'owner_id', 'type', 'domain', 'title', 'description', 'objectives', 'learning_outcomes', 'difficulty', 'work_mode', 'role', 'career_role_id', 'schedule', 'capacity', 'min_team_size', 'start_date', 'end_date', 'application_deadline', 'status', 'confidentiality', 'rubric_id', 'version'];
+    protected $fillable = ['title_ar', 'description_ar', 'objectives_ar', 'learning_outcomes_ar', 'organization_id', 'owner_id', 'type', 'domain', 'title', 'description', 'objectives', 'learning_outcomes', 'difficulty', 'work_mode', 'role', 'career_role_id', 'schedule', 'capacity', 'min_team_size', 'start_date', 'end_date', 'application_deadline', 'status', 'confidentiality', 'rubric_id', 'version'];
 
-    protected $casts = ['learning_outcomes' => 'array', 'application_deadline' => 'date', 'start_date' => 'date', 'end_date' => 'date', 'approved_at' => 'datetime', 'difficulty' => 'float'];
+    protected $casts = ['learning_outcomes_ar' => 'array', 'learning_outcomes' => 'array', 'application_deadline' => 'date', 'start_date' => 'date', 'end_date' => 'date', 'approved_at' => 'datetime', 'difficulty' => 'float'];
 
     public function canTransitionTo(string $to): bool
     {

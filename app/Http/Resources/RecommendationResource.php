@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Project;
+use App\Support\ArabicMatching;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -23,6 +24,7 @@ class RecommendationResource extends JsonResource
             'type' => $recommendation->type,
             'project_id' => (int) $recommendation->candidate_id,
             'access_revoked' => $redacted,
+            ...($redacted ? [] : ArabicMatching::fields(['reasons' => $recommendation->reasons, 'limiting_factors' => $recommendation->limiting_factors])),
             'project' => $redacted ? null : new ProjectResource($this->project),
             'rating' => $recommendation->latestRating(),
             'score' => $sensitive($recommendation->score !== null ? (float) $recommendation->score : null),

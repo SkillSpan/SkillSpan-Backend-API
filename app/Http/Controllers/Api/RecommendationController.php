@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\RecommendationResource;
 use App\Models\Recommendation;
 use App\Services\Projects\ProjectAccessService;
+use App\Support\ArabicMatching;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -128,6 +129,7 @@ class RecommendationController extends Controller
                     ? (float) $recommendation->score
                     : null,
                 'reasons' => $recommendation->reasons,
+                ...ArabicMatching::fields(['reasons' => $recommendation->reasons, 'limiting_factors' => $recommendation->limiting_factors]),
                 'limiting_factors' => $recommendation->limiting_factors,
                 'algorithm_version' => $recommendation->algorithm_version,
                 'configuration_version' => $recommendation->configuration_version,

@@ -53,6 +53,11 @@ class StoreProjectRequest extends FormRequest
             'type' => ['required', 'string', Rule::in(['simulation', 'company_sponsored'])],
             'domain' => ['sometimes', 'nullable', 'string', 'max:100'],
             'title' => ['required', 'string', 'max:255'],
+            'title_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'description_ar' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'objectives_ar' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'learning_outcomes_ar' => ['sometimes', 'nullable', 'array', 'list', 'max:50'],
+            'learning_outcomes_ar.*' => ['string', 'max:500'],
             'description' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'objectives' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'learning_outcomes' => ['sometimes', 'nullable', 'array', 'max:50'],
@@ -88,6 +93,8 @@ class StoreProjectRequest extends FormRequest
 
             'roles' => ['sometimes', 'array', 'max:50'],
             'roles.*.title' => ['required', 'string', 'max:255', 'distinct'],
+            'roles.*.title_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'roles.*.description_ar' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'roles.*.description' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'roles.*.is_active' => ['sometimes', 'boolean'],
 

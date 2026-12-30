@@ -32,6 +32,7 @@ class ProjectLifecycleService
     private const TYPE_SIMULATION = 'simulation';
 
     private const WRITABLE_ATTRIBUTES = [
+        'title_ar', 'description_ar', 'objectives_ar', 'learning_outcomes_ar',
         'type', 'domain', 'title', 'description', 'objectives', 'learning_outcomes',
         'difficulty', 'work_mode', 'career_role_id', 'schedule', 'capacity', 'min_team_size',
         'start_date', 'end_date', 'application_deadline', 'confidentiality',
@@ -197,6 +198,8 @@ class ProjectLifecycleService
             $project = new Project($source->only(self::WRITABLE_ATTRIBUTES));
 
             $project->title = $this->clonedTitle($source, $data['title'] ?? null);
+            $project->title_ar = $data['title_ar'] ?? (blank($data['title'] ?? null) && filled($source->title_ar)
+                ? mb_substr($source->title_ar.' (نسخة)', 0, 255) : null);
 
             foreach (['capacity', 'start_date', 'end_date', 'application_deadline'] as $field) {
                 if (array_key_exists($field, $data) && $data[$field] !== null) {
@@ -223,6 +226,8 @@ class ProjectLifecycleService
                 ->map(fn (ProjectRole $role) => [
                     'title' => $role->title,
                     'description' => $role->description,
+                    'title_ar' => $role->title_ar,
+                    'description_ar' => $role->description_ar,
                     'is_active' => (bool) $role->is_active,
                 ])
                 ->all());
@@ -1390,13 +1395,24 @@ class ProjectLifecycleService
 
     private function syncRoles(Project $project, array $roles): void
     {
+        // Legacy editors send only original labels when replacing the role list.
+        $existing = $project->projectRoles()->get()->keyBy('title');
         $project->projectRoles()->delete();
 
         foreach ($roles as $role) {
+            $previous = $existing->get($role['title']);
+            if ($previous) {
+                $role += ['title_ar' => $previous->title_ar];
+                if (($role['description'] ?? null) === $previous->description) {
+                    $role += ['description_ar' => $previous->description_ar];
+                }
+            }
             ProjectRole::create([
                 'project_id' => $project->id,
                 'title' => $role['title'],
                 'description' => $role['description'] ?? null,
+                'title_ar' => $role['title_ar'] ?? null,
+                'description_ar' => $role['description_ar'] ?? null,
                 'is_active' => (bool) ($role['is_active'] ?? true),
             ]);
         }

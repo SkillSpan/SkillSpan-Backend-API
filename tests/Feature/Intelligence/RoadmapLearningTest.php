@@ -115,6 +115,20 @@ class RoadmapLearningTest extends TestCase
         $this->postJson($review, ['accepted' => true, 'notes' => 'Duplicate'])->assertConflict();
     }
 
+    public function test_arabic_metadata_does_not_change_course_language_or_approval(): void
+    {
+        Sanctum::actingAs($this->admin);
+        $id = $this->postJson('/api/v1/admin/learning-resources', [
+            'title' => 'SQL course', 'title_ar' => 'دورة SQL', 'provider' => 'Official',
+            'url' => 'https://example.org/course', 'skill_id' => $this->resource->skill_id,
+            'language' => 'en', 'level' => 1, 'prerequisites' => 'None', 'prerequisites_ar' => 'لا توجد متطلبات',
+        ])->assertCreated()->assertJsonPath('data.status', 'inactive')->json('data.id');
+        $this->postJson('/api/v1/admin/learning-resources/'.$id.'/approve', ['reviewed_content_and_access' => true])->assertOk();
+        Sanctum::actingAs($this->learner);
+        $this->getJson('/api/v1/roadmap-actions/'.$this->action->id.'/resources', ['Accept-Language' => 'ar'])
+            ->assertOk()->assertJsonFragment(['title_ar' => 'دورة SQL', 'prerequisites_ar' => 'لا توجد متطلبات', 'language' => 'en']);
+    }
+
     public function test_new_catalog_entries_require_explicit_admin_approval(): void
     {
         $payload = ['title' => 'New SQL tutorial', 'provider' => 'Official', 'url' => 'https://example.org/tutorial',

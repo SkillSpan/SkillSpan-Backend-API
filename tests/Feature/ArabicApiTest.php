@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Http\Resources\RecommendationResource;
 use App\Models\CareerRole;
+use App\Models\Recommendation;
 use App\Models\Role;
 use App\Models\Specialization;
 use App\Models\University;
 use App\Models\User;
 use App\Support\ArabicCatalog;
+use App\Support\ArabicMatching;
 use App\Support\ArabicNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -93,6 +96,21 @@ class ArabicApiTest extends TestCase
         $fields = ArabicNotification::fields('Your application was updated', 'Your application for Project A is now accepted.');
         $this->assertSame('accepted', $fields['params']['status']);
         $this->assertSame('Project A', $fields['params']['project_name']);
+    }
+
+    public function test_matching_preserves_unknown_lines_and_redacts_revoked_recommendations(): void
+    {
+        app()->setLocale('ar');
+        $lines = ['Strong skill compatibility at 93.25%.', 'Original'];
+        $fields = ArabicMatching::fields(['reasons' => $lines]);
+        $this->assertSame(['توافق مرتفع في المهارات بنسبة 93.25%.', 'Original'], $fields['reasons_ar']);
+        $record = new Recommendation;
+        $record->reasons = $lines;
+        $resource = new RecommendationResource($record);
+        $this->assertArrayNotHasKey('reasons_ar', $resource->resolve());
+        $this->assertSame('أُضيفت مرحلة MVP إلى مشروع A.', ArabicNotification::fields('New milestone added', 'MVP was added to A.')['body_ar']);
+        app()->setLocale('en');
+        $this->assertSame([], ArabicMatching::fields(['reasons' => $lines]));
     }
 
     public function test_catalog_preserves_machine_values_and_dotted_names(): void

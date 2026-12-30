@@ -81,19 +81,28 @@ final class ArabicCatalog
         }
 
         $translation = trans('assessment')[$text] ?? null;
-        if (! $translation || count($options) !== count($translation['options'])) {
+        if (! $translation || count(array_unique($options, SORT_REGULAR)) !== count($options)) {
             return [];
         }
 
-        $labels = [];
-        foreach ($options as $option) {
-            if (! is_string($option) || ! isset($translation['options'][$option])) {
-                return [];
+        // Some versions share a prompt but have different choices.
+        foreach ([$translation['options'], $translation['alternative'] ?? null] as $choices) {
+            if (! $choices || count($options) !== count($choices)) {
+                continue;
             }
-            $labels[] = $translation['options'][$option];
+
+            $labels = [];
+            foreach ($options as $option) {
+                if (! is_string($option) || ! isset($choices[$option])) {
+                    continue 2;
+                }
+                $labels[] = $choices[$option];
+            }
+
+            return ['question_text_ar' => $translation['prompt'], 'options_ar' => $labels];
         }
 
-        return ['question_text_ar' => $translation['prompt'], 'options_ar' => $labels];
+        return [];
     }
 
     public static function coverage(?array $coverage): ?array

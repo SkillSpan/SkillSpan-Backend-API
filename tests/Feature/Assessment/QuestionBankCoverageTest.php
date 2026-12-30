@@ -63,6 +63,27 @@ class QuestionBankCoverageTest extends TestCase
         ]);
     }
 
+    public function test_all_baseline_versions_have_distinct_labels_for_every_original_option(): void
+    {
+        app()->setLocale('ar');
+        $bank = json_decode(file_get_contents(database_path('data/data-analyst-v1.1.json')), true, flags: JSON_THROW_ON_ERROR);
+        $items = BaselineAssessmentItem::where('assessment_version', $this->version)->get()
+            ->map(fn ($item) => [$item->question_text, $item->options]);
+        $this->assertCount(272, $items);
+        foreach ($bank['skills'] as $questions) {
+            foreach ($questions as [$prompt, $options]) {
+                $items->push([$prompt, $options]);
+            }
+        }
+        $this->assertCount(297, $items);
+        foreach ($items as [$prompt, $options]) {
+            $labels = ArabicCatalog::question($prompt, $options);
+            $this->assertNotEmpty($labels, $prompt);
+            $this->assertCount(count($options), array_unique($labels['options_ar']), $prompt);
+            $this->assertSame(array_reverse($labels['options_ar']), ArabicCatalog::question($prompt, array_reverse($options))['options_ar']);
+        }
+    }
+
     public function test_arabic_labels_cover_every_seeded_question_for_active_mvp_roles(): void
     {
         app()->setLocale('ar');

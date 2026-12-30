@@ -9,6 +9,7 @@ use App\Services\Projects\ProjectAccessService;
 use App\Services\Projects\ProjectAvailabilityService;
 use App\Services\Projects\ProjectCapacityPolicy;
 use App\Services\Projects\ProjectEligibilityService;
+use App\Support\ArabicMatching;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -63,7 +64,10 @@ class ProjectController extends Controller
             $query->where(function ($q) use ($like) {
                 $q->where('title', 'like', $like)
                     ->orWhere('description', 'like', $like)
-                    ->orWhere('objectives', 'like', $like);
+                    ->orWhere('objectives', 'like', $like)
+                    ->orWhere('title_ar', 'like', $like)
+                    ->orWhere('description_ar', 'like', $like)
+                    ->orWhere('objectives_ar', 'like', $like);
             });
         }
 
@@ -166,6 +170,7 @@ class ProjectController extends Controller
         $resource->eligibility = [
             'eligible' => $eligibility->eligible,
             'reasons' => $eligibility->reasons,
+            ...ArabicMatching::fields(['reasons' => $eligibility->reasons]),
             'skill_failures' => $eligibility->skill_failures,
         ];
 

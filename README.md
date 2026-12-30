@@ -19,7 +19,13 @@ of the selected representation.
 - Read translated labels from optional `name_ar`, `title_ar`, `description_ar`,
   `category_ar` and `skill_name_ar` fields. Fall back to the original value.
   The catalog in `lang/ar` covers seeded roles, skills, specializations and
-  selected universities. Role search also accepts Arabic titles.
+  universities in the 22 Arab countries in the bundled dataset. Role search also accepts Arabic titles.
+- Project authors can provide optional `title_ar`, `description_ar`, `objectives_ar`,
+  `learning_outcomes_ar` (list), and per-role `title_ar` and `description_ar`.
+  Learning resources accept `title_ar` and `prerequisites_ar`. Stored translations
+  can accompany the original fields in either locale. Use them for Arabic display only.
+- Arabic matching responses may include `reasons_ar`, `explanation_ar` and
+  `limiting_factors_ar`. Unknown lines remain in the original language.
 - For baseline assessments, display `question_text_ar` and `options_ar[i]`
   when present. **Always submit the original `options[i]` value** with the
   original question ID. Arabic labels are returned only for matching snapshot

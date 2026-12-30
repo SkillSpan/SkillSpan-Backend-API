@@ -22,6 +22,8 @@ class LearningResourceController extends Controller
     public function store(Request $request)
     {
         $input = $request->validate([
+            'title_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'prerequisites_ar' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'title' => ['required', 'string', 'max:255'], 'provider' => ['required', 'string', 'max:255'],
             'url' => ['required', 'url:https', 'max:255'], 'skill_id' => ['required', 'integer', 'exists:skills,id'],
             'language' => ['required', 'in:en,ar'], 'level' => ['required', 'numeric', 'between:0,5'],

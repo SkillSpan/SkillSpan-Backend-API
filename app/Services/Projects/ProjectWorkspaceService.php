@@ -25,6 +25,7 @@ class ProjectWorkspaceService
             'project' => [
                 'id' => $project->id,
                 'title' => $project->title,
+                ...array_filter($project->only(['title_ar', 'description_ar', 'objectives_ar', 'learning_outcomes_ar']), fn ($value) => filled($value)),
                 'type' => $project->type,
                 'status' => $project->status,
                 'description' => $project->description,

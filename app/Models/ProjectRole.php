@@ -9,7 +9,7 @@ class ProjectRole extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['project_id', 'title', 'description', 'is_active'];
+    protected $fillable = ['title_ar', 'description_ar', 'project_id', 'title', 'description', 'is_active'];
 
     protected $casts = ['is_active' => 'boolean'];
 
