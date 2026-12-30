@@ -2,6 +2,15 @@
 
 // Match the frozen prompt and each original option independently of display order.
 return [
+    // Legacy snapshots use choice codes and rating values as their display labels.
+    'What does a PRIMARY KEY constraint guarantee for a column?' => [
+        'prompt' => 'ما الذي يضمنه قيد المفتاح الأساسي (PRIMARY KEY) للعمود؟',
+        'options' => ['A' => 'A', 'B' => 'B', 'C' => 'C', 'D' => 'D'],
+    ],
+    'How confident are you writing Python functions that use loops and conditionals?' => [
+        'prompt' => 'ما مدى ثقتك بقدرتك على كتابة دوال بلغة Python تستخدم حلقات التكرار والشروط؟',
+        'options' => [1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5'],
+    ],
     'What is the main purpose of a variable in a program?' => [
         'prompt' => 'ما الغرض الأساسي من المتغير في البرنامج؟',
         'options' => [

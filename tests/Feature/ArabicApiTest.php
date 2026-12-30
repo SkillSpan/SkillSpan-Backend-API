@@ -88,6 +88,19 @@ class ArabicApiTest extends TestCase
         $this->assertSame([], ArabicCatalog::question($text, $options));
     }
 
+    public function test_legacy_question_codes_and_rating_values_retain_their_order(): void
+    {
+        app()->setLocale('ar');
+        foreach ([
+            'What does a PRIMARY KEY constraint guarantee for a column?' => ['B', 'D', 'A', 'C'],
+            'How confident are you writing Python functions that use loops and conditionals?' => ['1', '2', '3', '4', '5'],
+        ] as $prompt => $options) {
+            $fields = ArabicCatalog::question($prompt, $options);
+            $this->assertMatchesRegularExpression('/\p{Arabic}/u', $fields['question_text_ar']);
+            $this->assertSame($options, $fields['options_ar']);
+        }
+    }
+
     public function test_notifications_do_not_translate_human_message_bodies(): void
     {
         app()->setLocale('ar');
