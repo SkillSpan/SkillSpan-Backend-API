@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Specialization;
 use App\Models\University;
+use App\Support\ArabicCatalog;
 use App\Support\ReferenceCache;
 use App\Support\ReferenceResponse;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -29,7 +30,7 @@ class ReferenceController extends Controller
 
         return ReferenceResponse::make(
             'Universities retrieved successfully.',
-            $universities,
+            app()->isLocale('ar') ? ArabicCatalog::references($universities, 'universities') : $universities,
             $request,
         );
     }
@@ -48,7 +49,7 @@ class ReferenceController extends Controller
 
         return ReferenceResponse::make(
             'Specializations retrieved successfully.',
-            $specializations,
+            app()->isLocale('ar') ? ArabicCatalog::references($specializations, 'specializations') : $specializations,
             $request,
         );
     }
@@ -83,7 +84,7 @@ class ReferenceController extends Controller
 
         return ReferenceResponse::make(
             'Universities retrieved successfully.',
-            $universities,
+            app()->isLocale('ar') ? ArabicCatalog::references($universities, 'universities') : $universities,
             $request,
         );
     }

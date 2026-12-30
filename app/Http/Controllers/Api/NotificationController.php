@@ -95,7 +95,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "{$count} notification(s) marked as read.",
+            'message' => app()->isLocale('ar') ? "عدد الإشعارات التي تم تحديدها كمقروءة: {$count}." : "{$count} notification(s) marked as read.",
             'data' => ['marked_read' => $count],
         ], 200, ['X-Request-ID' => $requestId]);
     }

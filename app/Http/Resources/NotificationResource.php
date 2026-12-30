@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ArabicNotification;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,6 +15,7 @@ class NotificationResource extends JsonResource
             'category' => $this->category,
             'channel' => $this->channel,
             'title' => $this->title,
+            ...ArabicNotification::fields((string) $this->title, $this->body),
             'body' => $this->body,
             'link' => $this->link,
             'event_key' => $this->event_key,

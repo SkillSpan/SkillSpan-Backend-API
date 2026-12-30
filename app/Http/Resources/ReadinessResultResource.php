@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ArabicCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -39,6 +40,9 @@ class ReadinessResultResource extends JsonResource
             'critical_skill_readiness_cap' => isset($criticalRule['cap']) ? (float) $criticalRule['cap'] : null,
             'critical_skill_gap_count' => count($criticalSkillNames),
             'critical_skill_names' => $criticalSkillNames,
+            ...(app()->isLocale('ar') ? ['critical_skill_names_ar' => array_map(
+                fn ($name) => ArabicCatalog::label('skills', $name) ?? $name, $criticalSkillNames
+            )] : []),
             'band' => $this->band,
             'algorithm_version' => $this->algorithm_version,
             'configuration_version' => $this->configuration_version,

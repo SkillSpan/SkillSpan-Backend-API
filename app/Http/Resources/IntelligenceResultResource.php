@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\SkillGapResult;
+use App\Support\ArabicCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
@@ -56,6 +57,7 @@ class IntelligenceResultResource extends JsonResource
                 ->map(fn (SkillGapResult $gap): array => [
                     'skill_id' => $gap->skill_id,
                     'skill_name' => $gap->skill?->name,
+                    ...ArabicCatalog::field('skill_name', 'skills', $gap->skill?->name),
                     'current_level' => (float) $gap->current_level,
                     'required_level' => (float) $gap->required_level,
                     'gap' => (float) $gap->gap,

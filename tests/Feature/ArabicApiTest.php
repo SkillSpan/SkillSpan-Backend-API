@@ -1,0 +1,109 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CareerRole;
+use App\Models\Role;
+use App\Models\Specialization;
+use App\Models\University;
+use App\Models\User;
+use App\Support\ArabicCatalog;
+use App\Support\ArabicNotification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class ArabicApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_references_are_bilingual_only_when_requested_and_revalidate_separately(): void
+    {
+        Specialization::forceCreate(['name' => 'Computer Science', 'is_active' => true]);
+        $path = '/api/v1/reference/specializations';
+        $en = $this->getJson($path)->assertOk()->assertHeader('Content-Language', 'en')
+            ->assertJsonMissingPath('data.0.name_ar');
+
+        $ar = $this->getJson($path, ['Accept-Language' => 'fr, ar-JO;q=0.9, en;q=0.2', 'If-None-Match' => $en->headers->get('ETag')])
+            ->assertOk()->assertHeader('Content-Language', 'ar')
+            ->assertJsonPath('message', 'تم تحميل التخصصات.')
+            ->assertJsonPath('data.0.name', 'Computer Science')
+            ->assertJsonPath('data.0.name_ar', 'علوم الحاسوب')->assertJsonStructure(['data' => [['description_ar']]]);
+        $this->assertContains('Accept-Language', $ar->getVary());
+        $this->assertNotSame($en->headers->get('ETag'), $ar->headers->get('ETag'));
+        $this->getJson($path, ['Accept-Language' => 'ar', 'If-None-Match' => $ar->headers->get('ETag')])->assertStatus(304);
+        $this->getJson($path, ['Accept-Language' => 'ar;q=0,en'])->assertJsonMissingPath('data.0.name_ar');
+        $this->assertSame('en', app()->getLocale());
+    }
+
+    public function test_unknown_names_are_not_translated_by_guessing(): void
+    {
+        University::forceCreate(['name' => 'Birzeit University', 'is_active' => true]);
+        University::forceCreate(['name' => 'Unknown College', 'is_active' => true]);
+        $this->getJson('/api/v1/reference/universities', ['Accept-Language' => 'ar'])
+            ->assertOk()->assertJsonPath('data.0.name_ar', 'جامعة بيرزيت')
+            ->assertJsonPath('data.1.name', 'Unknown College')->assertJsonMissingPath('data.1.name_ar');
+    }
+
+    public function test_validation_and_credentials_keep_their_status_and_field_keys(): void
+    {
+        $this->postJson('/api/v1/auth/login', [], ['Accept-Language' => 'ar'])
+            ->assertStatus(422)->assertJsonPath('errors.email.0', 'حقل البريد الإلكتروني مطلوب.')
+            ->assertJsonPath('errors.password.0', 'حقل كلمة المرور مطلوب.');
+        $this->postJson('/api/v1/auth/login', ['email' => 'missing@example.org', 'password' => 'bad'], ['Accept-Language' => 'ar'])
+            ->assertStatus(422)->assertJsonPath('message', 'بيانات تسجيل الدخول غير صحيحة.')
+            ->assertJsonPath('errors.email.0', 'بيانات تسجيل الدخول غير صحيحة.');
+        $this->postJson('/api/v1/auth/login', [])->assertJsonPath('errors.email.0', 'The email field is required.');
+    }
+
+    public function test_arabic_search_and_account_fallback_respect_visibility_and_explicit_english(): void
+    {
+        $user = User::forceCreate(['name' => 'Learner', 'email' => 'arabic@example.org', 'password' => 'password123', 'locale' => 'ar', 'status' => 'active', 'email_verified_at' => now()]);
+        $user->roles()->attach(Role::create(['name' => 'Learner', 'slug' => 'learner', 'description' => ''])->id);
+        Sanctum::actingAs($user);
+        foreach ([true, false] as $active) {
+            CareerRole::forceCreate(['title' => 'Software Engineer', 'slug' => 'software-'.(int) $active, 'version' => 1, 'status' => 'approved', 'is_active' => $active, 'effective_date' => now()->toDateString()]);
+        }
+        $path = '/api/v1/career-roles?search='.urlencode('مهندس برمجيات');
+        $this->getJson($path, ['Accept-Language' => ''])->assertOk()->assertHeader('Content-Language', 'ar')
+            ->assertJsonPath('data.total', 1)->assertJsonPath('data.data.0.title', 'Software Engineer')
+            ->assertJsonPath('data.data.0.title_ar', 'مهندس برمجيات');
+        $this->getJson($path, ['Accept-Language' => 'en-US'])->assertOk()->assertJsonMissingPath('data.data.0.title_ar');
+    }
+
+    public function test_assessment_labels_follow_the_frozen_option_order_and_skip_modified_questions(): void
+    {
+        app()->setLocale('ar');
+        $text = 'What is Git used for?';
+        $options = ['Configuring firewalls', 'Compressing images', 'Managing database indexes', 'Tracking changes to source code over time'];
+        $fields = ArabicCatalog::question($text, $options);
+        $this->assertSame('فيم يُستخدم Git؟', $fields['question_text_ar']);
+        $this->assertSame('إعداد جدران الحماية', $fields['options_ar'][0]);
+        $this->assertSame('تتبع تغييرات الشيفرة المصدرية بمرور الوقت', $fields['options_ar'][3]);
+        $this->assertSame(['question_text_ar', 'options_ar'], array_keys($fields));
+        $options[1] = 'Updated choice';
+        $this->assertSame([], ArabicCatalog::question($text, $options));
+    }
+
+    public function test_notifications_do_not_translate_human_message_bodies(): void
+    {
+        app()->setLocale('ar');
+        $fields = ArabicNotification::fields('New message from Anna', 'Your project was approved');
+        $this->assertSame(['title_ar' => 'رسالة جديدة من Anna'], $fields);
+        $fields = ArabicNotification::fields('Your application was updated', 'Your application for Project A is now accepted.');
+        $this->assertSame('accepted', $fields['params']['status']);
+        $this->assertSame('Project A', $fields['params']['project_name']);
+    }
+
+    public function test_catalog_preserves_machine_values_and_dotted_names(): void
+    {
+        app()->setLocale('ar');
+        $this->assertSame('Node.js', ArabicCatalog::label('skills', 'Node.js'));
+        $skill = ArabicCatalog::skill(['name' => 'Algorithms', 'category' => 'Programming', 'children' => [['name' => 'Data Structures']]]);
+        $this->assertSame('الخوارزميات', $skill['name_ar']);
+        $this->assertSame('البرمجة', $skill['category_ar']);
+        $this->assertSame('هياكل البيانات', $skill['children'][0]['name_ar']);
+        $this->assertSame('Algorithms', $skill['name']);
+        $this->assertSame('تحليل البيانات', ArabicCatalog::coverage(['skills' => [['skill_name' => 'Data Analysis']]])['skills'][0]['skill_name_ar']);
+    }
+}

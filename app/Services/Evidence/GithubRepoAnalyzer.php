@@ -261,6 +261,7 @@ class GithubRepoAnalyzer
         $payload['files'] = array_slice($facts['files'], 0, 80);
 
         return "You are reviewing a GitHub repository that a learner submitted as evidence of a skill.\n"
+            .(app()->isLocale('ar') ? "Write the summary, strengths, concerns and questions in Arabic. Preserve JSON keys and technology names.\n" : '')
             ."Analyse the repository facts below and reply with ONLY a JSON object with these keys:\n"
             ."- summary: 2-3 sentences describing what the project does and how complete it looks.\n"
             ."- tech_stack: array of technologies and languages actually visible in the repo (max 10).\n"
@@ -341,11 +342,11 @@ class GithubRepoAnalyzer
         $description = trim($facts['description']);
 
         $summary = $description !== ''
-            ? "{$name} is a {$language} project: {$description}"
-            : "{$name} is a {$language} project with ".$facts['file_count'].' files.';
+            ? __(':name is a :language project: :description', compact('name', 'language', 'description'))
+            : __(':name is a :language project with :files files.', ['name' => $name, 'language' => $language, 'files' => $facts['file_count']]);
 
         if ($facts['pushed_at'] !== '') {
-            $summary .= ' Last updated '.substr($facts['pushed_at'], 0, 10).'.';
+            $summary .= ' '.__('Last updated :date.', ['date' => substr($facts['pushed_at'], 0, 10)]);
         }
 
         $stack = array_values(array_unique(array_filter(array_merge(
@@ -357,61 +358,61 @@ class GithubRepoAnalyzer
         $strengths = [];
 
         if ($facts['readme'] !== '') {
-            $strengths[] = 'Includes a README that explains the project.';
+            $strengths[] = __('Includes a README that explains the project.');
         }
 
         if ($facts['has_tests']) {
-            $strengths[] = 'Ships automated tests.';
+            $strengths[] = __('Ships automated tests.');
         }
 
         if (count($facts['languages']) > 1) {
-            $strengths[] = 'Uses several languages: '.implode(', ', array_slice($facts['languages'], 0, 4)).'.';
+            $strengths[] = __('Uses several languages: :languages.', ['languages' => implode(', ', array_slice($facts['languages'], 0, 4))]);
         }
 
         if ($facts['license'] !== null) {
-            $strengths[] = 'Declares a license ('.$facts['license'].').';
+            $strengths[] = __('Declares a license (:license).', ['license' => $facts['license']]);
         }
 
         if ($this->isRecent($facts['pushed_at'])) {
-            $strengths[] = 'Actively maintained in the last year.';
+            $strengths[] = __('Actively maintained in the last year.');
         }
 
         if ($strengths === []) {
-            $strengths[] = 'Public repository with '.$facts['file_count'].' files to review.';
+            $strengths[] = __('Public repository with :files files to review.', ['files' => $facts['file_count']]);
         }
 
         $concerns = [];
 
         if ($description === '') {
-            $concerns[] = 'The repository has no description.';
+            $concerns[] = __('The repository has no description.');
         }
 
         if ($facts['readme'] === '') {
-            $concerns[] = 'No README was found, so the setup and purpose are unclear.';
+            $concerns[] = __('No README was found, so the setup and purpose are unclear.');
         }
 
         if (! $facts['has_tests']) {
-            $concerns[] = 'No automated tests were detected.';
+            $concerns[] = __('No automated tests were detected.');
         }
 
         if ($facts['pushed_at'] !== '' && ! $this->isRecent($facts['pushed_at'])) {
-            $concerns[] = 'The last push was more than a year ago.';
+            $concerns[] = __('The last push was more than a year ago.');
         }
 
         if ($facts['is_fork']) {
-            $concerns[] = 'The repository is a fork, so the learner’s own contribution is unclear.';
+            $concerns[] = __('The repository is a fork, so the learner’s own contribution is unclear.');
         }
 
         if ($facts['archived']) {
-            $concerns[] = 'The repository is archived.';
+            $concerns[] = __('The repository is archived.');
         }
 
         $questions = [
-            "Walk me through the architecture of {$name}: how are the main {$language} modules organised?",
-            'What was the hardest part of this project to build, and how did you solve it?',
-            'How does the project validate input and handle errors?',
-            'How would you test the core logic, and what would you add to the test suite?',
-            'What would you change if the project had to handle ten times more data or users?',
+            __('Walk me through the architecture of :name: how are the main :language modules organised?', compact('name', 'language')),
+            __('What was the hardest part of this project to build, and how did you solve it?'),
+            __('How does the project validate input and handle errors?'),
+            __('How would you test the core logic, and what would you add to the test suite?'),
+            __('What would you change if the project had to handle ten times more data or users?'),
         ];
 
         return [

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\ApiLocale;
 use App\Http\Middleware\AuthenticateApiDocs;
 use App\Http\Middleware\AuthenticateFromHttpOnlyCookie;
 use App\Http\Middleware\EnsureAccountIsActive;
@@ -50,7 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api-docs.auth' => AuthenticateApiDocs::class,
         ]);
 
-        $middleware->api(prepend: [AuthenticateFromHttpOnlyCookie::class]);
+        $middleware->api(prepend: [AuthenticateFromHttpOnlyCookie::class, ApiLocale::class]);
         $middleware->append(AddSecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

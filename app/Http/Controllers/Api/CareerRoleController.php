@@ -7,6 +7,7 @@ use App\Http\Requests\ListCareerRolesRequest;
 use App\Models\CareerRole;
 use App\Models\Specialization;
 use App\Services\CareerRoles\CareerRoleCatalogService;
+use App\Support\ArabicCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -38,10 +39,15 @@ class CareerRoleController extends Controller
                 fn ($query) => $query->where(
                     fn ($searchQuery) => $searchQuery
                         ->where('title', 'like', '%'.$this->escapeLike($search).'%')
-                        ->orWhere('description', 'like', '%'.$this->escapeLike($search).'%'),
+                        ->orWhere('description', 'like', '%'.$this->escapeLike($search).'%')
+                        ->orWhereIn('title', ArabicCatalog::matchingRoleTitles($search)),
                 ),
             )
             ->paginate($this->perPage($request));
+
+        if (app()->isLocale('ar')) {
+            $careerRoles->through(fn (CareerRole $role) => ArabicCatalog::role($role->toArray()));
+        }
 
         return response()->json([
             'success' => true,
@@ -84,6 +90,7 @@ class CareerRoleController extends Controller
             'data' => [
                 'id' => $careerRole->id,
                 'title' => $careerRole->title,
+                ...ArabicCatalog::roleFields($careerRole->title, $careerRole->description),
                 'version' => $careerRole->version,
                 'effective_date' => $careerRole->effective_date,
                 'status' => $careerRole->status,
@@ -117,6 +124,7 @@ class CareerRoleController extends Controller
             return [
                 'skill_id' => $roleSkill->skill_id,
                 'skill_name' => $roleSkill->skill?->name,
+                ...ArabicCatalog::field('skill_name', 'skills', $roleSkill->skill?->name),
                 'slug' => $roleSkill->skill?->slug,
                 'required_level' => (float) $roleSkill->required_level,
                 'importance_weight' => (float) $roleSkill->importance_weight,
@@ -125,6 +133,7 @@ class CareerRoleController extends Controller
                     'skill_id' => $skill->id,
                     'slug' => $skill->slug,
                     'name' => $skill->name,
+                    ...ArabicCatalog::field('name', 'skills', $skill->name),
                 ])->values(),
             ];
         })->values();
@@ -139,6 +148,7 @@ class CareerRoleController extends Controller
                 'career_role' => [
                     'id' => $careerRole->id,
                     'title' => $careerRole->title,
+                    ...ArabicCatalog::field('title', 'roles', $careerRole->title),
                     'version' => $careerRole->version,
                     'effective_date' => $careerRole->effective_date,
                     'status' => $careerRole->status,

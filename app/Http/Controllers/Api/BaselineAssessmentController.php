@@ -11,6 +11,7 @@ use App\Models\BaselineAssessment;
 use App\Models\CareerRole;
 use App\Services\Baseline\BaselineAssessmentService;
 use App\Services\Baseline\BaselineQuestionSelectionService;
+use App\Support\ArabicCatalog;
 use App\Support\SafeLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -184,6 +185,7 @@ class BaselineAssessmentController extends Controller
             ? [
                 'id' => $assessment->careerRole->id,
                 'title' => $assessment->careerRole->title,
+                ...ArabicCatalog::field('title', 'roles', $assessment->careerRole->title),
                 'slug' => $assessment->careerRole->slug,
                 'version' => $assessment->careerRole->version,
             ]
@@ -198,7 +200,7 @@ class BaselineAssessmentController extends Controller
             'status' => $assessment->status,
             'question_count' => $assessment->question_count,
             'questions' => $questions,
-            'skill_coverage' => $assessment->skill_coverage,
+            'skill_coverage' => ArabicCatalog::coverage($assessment->skill_coverage),
             'snapshot_metadata' => $assessment->snapshot_metadata,
             'progress' => $assessment->progress,
             'responses' => $assessment->isCompleted() ? $assessment->responses : null,
@@ -212,11 +214,15 @@ class BaselineAssessmentController extends Controller
 
     private function transformQuestion($snapshot): array
     {
+        $text = $this->questionSelection->snapshotQuestionText($snapshot);
+        $options = $this->questionSelection->snapshotOptions($snapshot);
+
         return [
             'item_id' => $this->questionSelection->snapshotItemId($snapshot),
             'item_type' => $this->questionSelection->snapshotItemType($snapshot),
-            'question_text' => $this->questionSelection->snapshotQuestionText($snapshot),
-            'options' => $this->questionSelection->snapshotOptions($snapshot),
+            'question_text' => $text,
+            'options' => $options,
+            ...ArabicCatalog::question($text, $options),
             'skill_id' => (int) $snapshot->skill_id,
             'skill_slug' => $snapshot->relationLoaded('skill') ? $snapshot->skill?->slug : null,
             'importance_weight' => (float) $snapshot->importance_weight,

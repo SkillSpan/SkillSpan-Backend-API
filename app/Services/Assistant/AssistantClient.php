@@ -63,6 +63,7 @@ class AssistantClient
         $payload = [
             'user_id' => $userId,
             'message' => $message,
+            ...(app()->isLocale('ar') ? ['locale' => 'ar'] : []),
             'intent' => $intent,
             'context' => $this->serialiseContext($contextSnapshot),
         ];

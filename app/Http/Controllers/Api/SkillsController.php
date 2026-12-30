@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LearnerSkill;
 use App\Models\Skill;
 use App\Models\SkillEvaluation;
+use App\Support\ArabicCatalog;
 use App\Support\ReferenceCache;
 use App\Support\ReferenceResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class SkillsController extends Controller
 
         return ReferenceResponse::make(
             'Skills taxonomy retrieved successfully.',
-            $skills,
+            app()->isLocale('ar') ? array_map(ArabicCatalog::skill(...), $skills) : $skills,
             $request,
             shared: false,
         );
@@ -96,7 +97,14 @@ class SkillsController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Skill matrix retrieved successfully.',
-            'data' => $learnerSkills,
+            'data' => app()->isLocale('ar') ? $learnerSkills->map(function ($row) {
+                $data = $row->toArray();
+                if (isset($data['skill'])) {
+                    $data['skill'] = ArabicCatalog::skill($data['skill']);
+                }
+
+                return $data;
+            }) : $learnerSkills,
         ]);
     }
 

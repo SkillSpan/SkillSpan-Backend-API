@@ -55,6 +55,15 @@ class AssistantClientTest extends TestCase
         return $this->client()->ask('42', 'Why is my score low?', $snapshot, 'req-1', $intent);
     }
 
+    public function test_arabic_request_passes_locale_without_rewriting_the_question(): void
+    {
+        app()->setLocale('ar');
+        Http::fake([self::SERVICE_URL.'/chat' => Http::response($this->response(), 200)]);
+        $this->ask();
+        Http::assertSent(fn (Request $request) => $request->data()['locale'] === 'ar'
+            && $request->data()['message'] === 'Why is my score low?');
+    }
+
     public function test_it_sends_the_documented_contract_payload(): void
     {
         Http::fake([self::SERVICE_URL.'/chat' => Http::response($this->response(), 200)]);

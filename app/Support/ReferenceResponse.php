@@ -19,7 +19,7 @@ final class ReferenceResponse
     ): JsonResponse {
         $payload = [
             'success' => true,
-            'message' => $message,
+            'message' => app()->isLocale('ar') ? (trans('api')[$message] ?? $message) : $message,
             'data' => $data,
         ];
 

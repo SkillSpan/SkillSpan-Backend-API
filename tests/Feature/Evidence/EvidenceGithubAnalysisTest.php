@@ -109,6 +109,21 @@ class EvidenceGithubAnalysisTest extends TestCase
         $response->assertJsonPath('data.ai_analysis.source', 'rules');
     }
 
+    public function test_arabic_rule_based_analysis_preserves_technical_names(): void
+    {
+        $this->fakeGithub();
+        Sanctum::actingAs($this->learnerWithProfile());
+        $response = $this->postJson('/api/v1/evidence', [
+            'skill_id' => $this->skill()->id,
+            'evidence_type' => 'github_repository',
+            'evidence_url' => 'https://github.com/acme/shop',
+            'description' => 'Shop API I built with Laravel.',
+        ], ['Accept-Language' => 'ar'])->assertCreated();
+
+        $this->assertStringContainsString('مشروع', $response->json('data.ai_analysis.summary'));
+        $this->assertContains('PHP', $response->json('data.ai_analysis.tech_stack'));
+    }
+
     public function test_gemini_analysis_is_used_when_configured(): void
     {
         $this->fakeGithub([

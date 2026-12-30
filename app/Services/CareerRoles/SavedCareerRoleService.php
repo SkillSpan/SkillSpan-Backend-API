@@ -5,6 +5,7 @@ namespace App\Services\CareerRoles;
 use App\Models\CareerRole;
 use App\Models\SavedCareerRole;
 use App\Models\User;
+use App\Support\ArabicCatalog;
 use Illuminate\Support\Collection;
 
 class SavedCareerRoleService
@@ -44,7 +45,7 @@ class SavedCareerRoleService
     {
         $careerRole = $saved->careerRole;
 
-        return [
+        return ArabicCatalog::role([
             'id' => $careerRole->id,
             'title' => $careerRole->title,
             'slug' => $careerRole->slug,
@@ -55,6 +56,6 @@ class SavedCareerRoleService
             'skills_count' => (int) ($careerRole->skills_count ?? $careerRole->roleSkills()->count()),
             'is_saved' => true,
             'saved_at' => $saved->created_at?->toIso8601String(),
-        ];
+        ]);
     }
 }

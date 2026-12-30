@@ -8,6 +8,28 @@ same build runs on a laptop and on a production VPS.
 
 ---
 
+## Arabic API responses
+
+Send `Accept-Language: ar` (or a regional variant such as `ar-JO`) for Arabic.
+Use `en` to explicitly request English. Without a preference, protected routes
+use the signed-in account's locale, while public references default to English.
+Cache localized responses by language and account. Honor `Vary` and the ETag
+of the selected representation.
+
+- Read translated labels from optional `name_ar`, `title_ar`, `description_ar`,
+  `category_ar` and `skill_name_ar` fields. Fall back to the original value.
+  The catalog in `lang/ar` covers seeded roles, skills, specializations and
+  selected universities. Role search also accepts Arabic titles.
+- For baseline assessments, display `question_text_ar` and `options_ar[i]`
+  when present. **Always submit the original `options[i]` value** with the
+  original question ID. Arabic labels are returned only for matching snapshot
+  text and choices. Existing attempts and scoring payloads remain unchanged.
+- Read `title_ar` and `body_ar` independently for supported notifications.
+  Stored titles, human messages and deduplication keys remain intact.
+- Continue using HTTP status, error codes and field names for application
+  logic. Localized messages are intended for display. Untranslated messages,
+  existing generated reports and authored content may retain their source language.
+
 ## Tech Stack
 
 | Layer | Technology |

@@ -9,6 +9,7 @@ use App\Models\Skill;
 use App\Models\Specialization;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Support\ArabicCatalog;
 use Database\Seeders\BaselineAssessmentItemSeeder;
 use Database\Seeders\CareerRoleSeeder;
 use Database\Seeders\CareerRoleSpecializationSeeder;
@@ -60,6 +61,25 @@ class QuestionBankCoverageTest extends TestCase
             CareerRoleSpecializationSeeder::class,
             BaselineAssessmentItemSeeder::class,
         ]);
+    }
+
+    public function test_arabic_labels_cover_every_seeded_question_for_active_mvp_roles(): void
+    {
+        app()->setLocale('ar');
+        $roles = CareerRole::whereIn('slug', config('mvp.active_career_role_slugs'))->with('skills')->get();
+        $this->assertCount(count(config('mvp.active_career_role_slugs')), $roles);
+        foreach ($roles as $role) {
+            $this->assertNotEmpty($role->skills);
+            foreach ($role->skills as $skill) {
+                $items = $this->questionsFor($skill->id);
+                $this->assertNotEmpty($items);
+                foreach ($items as $item) {
+                    $labels = ArabicCatalog::question($item->question_text, $item->options);
+                    $this->assertNotEmpty($labels, $item->item_id);
+                    $this->assertCount(count($item->options), array_unique($labels['options_ar']));
+                }
+            }
+        }
     }
 
     public function test_the_identified_skills_have_at_least_five_questions(): void

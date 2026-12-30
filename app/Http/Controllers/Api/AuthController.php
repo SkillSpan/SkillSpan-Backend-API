@@ -207,7 +207,7 @@ class AuthController extends Controller
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
-            $message = "Too many login attempts. Please try again in {$seconds} seconds.";
+            $message = app()->isLocale('ar') ? "تجاوزت عدد محاولات تسجيل الدخول. أعد المحاولة بعد {$seconds} ثانية." : "Too many login attempts. Please try again in {$seconds} seconds.";
 
             throw new HttpResponseException(
                 response()->json([

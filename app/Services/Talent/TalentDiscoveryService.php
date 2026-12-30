@@ -13,6 +13,7 @@ use App\Models\Skill;
 use App\Models\SkillEvidence;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Support\ArabicCatalog;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -124,7 +125,7 @@ class TalentDiscoveryService
         $skillIds = SkillEvidence::query()->whereIn('student_profile_id', $visibleProfileIds)
             ->where('verification_status', 'verified')->distinct()->pluck('skill_id');
         $skills = Skill::whereIn('id', $skillIds)->orderBy('name')->limit(100)->get(['id', 'name'])
-            ->map(fn (Skill $skill) => ['id' => $skill->id, 'name' => $skill->name])->all();
+            ->map(fn (Skill $skill) => ['id' => $skill->id, 'name' => $skill->name, ...ArabicCatalog::field('name', 'skills', $skill->name)])->all();
         $careerRoles = CareerRole::query()
             ->whereIn('id', function ($sub) use ($viewer) {
                 $sub->select('student_profiles.primary_career_role_id')
@@ -140,6 +141,7 @@ class TalentDiscoveryService
             ->map(fn (CareerRole $role) => [
                 'id' => (int) $role->id,
                 'title' => $role->title,
+                ...ArabicCatalog::field('title', 'roles', $role->title),
                 'slug' => $role->slug,
             ])
             ->values()
@@ -323,6 +325,7 @@ class TalentDiscoveryService
             'career_role' => $profile->primaryCareerRole === null ? null : [
                 'id' => (int) $profile->primaryCareerRole->id,
                 'title' => $profile->primaryCareerRole->title,
+                ...ArabicCatalog::field('title', 'roles', $profile->primaryCareerRole->title),
                 'slug' => $profile->primaryCareerRole->slug,
             ],
             'specialization' => $profileVisible ? $profile->specialization : null,
@@ -405,7 +408,9 @@ class TalentDiscoveryService
 
                     return [
                         'name' => $row->skill?->name,
+                        ...ArabicCatalog::field('name', 'skills', $row->skill?->name),
                         'category' => $row->skill?->category,
+                        ...ArabicCatalog::field('category', 'categories', $row->skill?->category),
                         'level' => round((float) $row->level, 2),
                         'max_level' => self::MAX_SKILL_LEVEL,
                         'verified' => ((int) ($counts->verified_count ?? 0)) > 0,

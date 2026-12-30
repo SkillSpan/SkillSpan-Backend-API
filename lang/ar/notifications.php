@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'New mentor connection request' => 'طلب تواصل جديد مع مرشد',
+    'Mentor connection accepted' => 'تم قبول طلب التواصل مع المرشد',
+    'Mentor connection disconnected' => 'انتهى التواصل مع المرشد',
+    'New message from Assistant' => 'رسالة جديدة من المساعد',
+    'Support replied to your request' => 'ردّ فريق الدعم على طلبك',
+    'Your support request was resolved' => 'تم حل طلب الدعم',
+    'A learner needs support' => 'متعلم يحتاج إلى المساعدة',
+    'Support request assigned' => 'تم إسناد طلب الدعم',
+    'Support request needs an owner' => 'طلب دعم بانتظار الإسناد',
+    'A moderation decision was recorded' => 'تم تسجيل قرار المراجعة',
+    'New evaluation task' => 'مهمة تقييم جديدة',
+    'Evaluation needs a moderator' => 'التقييم بحاجة إلى مشرف',
+    'Extension request received' => 'تم استلام طلب تمديد',
+    'Extension approved' => 'تم قبول طلب التمديد',
+    'Extension rejected' => 'تم رفض طلب التمديد',
+    'Your application was updated' => 'تغيرت حالة طلبك',
+    'An evaluation you wrote was disputed' => 'قُدّم اعتراض على تقييم كتبته',
+    'Your project evaluation is ready' => 'تقييم مشروعك جاهز',
+    'New milestone added' => 'أُضيفت مرحلة جديدة',
+    'Milestone updated' => 'تم تحديث المرحلة',
+    'Your project was approved' => 'تمت الموافقة على مشروعك',
+    'Changes requested on your project' => 'طُلب إجراء تعديلات على مشروعك',
+    'Your project was rejected' => 'رُفض مشروعك',
+];

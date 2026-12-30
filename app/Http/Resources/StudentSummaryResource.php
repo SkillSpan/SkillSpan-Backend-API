@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ArabicCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,7 +15,9 @@ class StudentSummaryResource extends JsonResource
             'name' => $this['name'],
             'email' => $this['email'],
             'university_name' => $this['university_name'] ?? null,
+            ...ArabicCatalog::field('university_name', 'universities', $this['university_name'] ?? null),
             'specialization' => $this['specialization'] ?? null,
+            ...ArabicCatalog::field('specialization', 'specializations', $this['specialization'] ?? null),
             'career_status' => $this['career_status'] ?? null,
             'interests' => $this['interests'] ?? null,
             'availability' => $this['availability'] ?? null,

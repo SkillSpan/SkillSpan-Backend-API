@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ArabicCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -29,6 +30,7 @@ class ProjectResource extends JsonResource
             'career_role' => $this->whenLoaded('careerRole', fn () => $project->careerRole === null ? null : [
                 'id' => $project->careerRole->id,
                 'title' => $project->careerRole->title,
+                ...ArabicCatalog::field('title', 'roles', $project->careerRole->title),
                 'slug' => $project->careerRole->slug,
                 'version' => $project->careerRole->version,
             ]),
@@ -50,6 +52,7 @@ class ProjectResource extends JsonResource
             'required_skills' => $this->whenLoaded('requiredSkills', fn () => $project->requiredSkills->map(fn ($rs) => [
                 'skill_id' => $rs->skill_id,
                 'skill_name' => $rs->skill?->name,
+                ...ArabicCatalog::field('skill_name', 'skills', $rs->skill?->name),
                 'minimum_level' => (float) $rs->minimum_level,
                 'minimum_required_level' => (float) $rs->minimum_level,
                 'is_critical_entry' => (bool) $rs->is_critical_entry,

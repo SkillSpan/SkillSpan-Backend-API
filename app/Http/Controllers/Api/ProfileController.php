@@ -10,6 +10,7 @@ use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Models\CareerGoalHistory;
 use App\Models\StudentProfile;
 use App\Services\Profile\StudentProfileService;
+use App\Support\ArabicCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -162,8 +163,10 @@ class ProfileController extends Controller
         return [
             'id' => $profile->id,
             'university_name' => $profile->university_name,
+            ...ArabicCatalog::field('university_name', 'universities', $profile->university_name),
             'student_university_number' => $profile->student_university_number,
             'specialization' => $profile->specialization,
+            ...ArabicCatalog::field('specialization', 'specializations', $profile->specialization),
             'academic_level' => $profile->academic_level,
             'expected_graduation' => $profile->expected_graduation !== null ? (int) $profile->expected_graduation : null,
             'bio' => $profile->bio,
