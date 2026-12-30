@@ -56,7 +56,7 @@ class Sprint6RecommendationController extends Controller
             }
         }
 
-        $query = Recommendation::where('user_id', $request->user()->id);
+        $query = Recommendation::withLatestRating()->where('user_id', $request->user()->id);
         if ($generation !== null) {
             $query->where('algorithm_version', 'recommendation-engine-v1');
         }
@@ -87,7 +87,12 @@ class Sprint6RecommendationController extends Controller
         if ($generation === null && in_array($tab, ['resource', 'assessment', 'role'], true) && $page->total() === 0) {
             return response()->json(['code' => 'RECOMMENDATIONS_UNAVAILABLE', 'status' => 'service_unavailable', 'message' => 'This recommendation type has no active intelligence provider.'], 503);
         }
-        $data = collect($page->items())->map(fn ($item, $index) => $this->card($item, $request, in_array($tab, ['saved', 'hidden'], true) ? null : ($page->currentPage() - 1) * $page->perPage() + $index + 1))->filter()->values()->all();
+        $data = collect($page->items())->map(function (Recommendation $item, int $index) use ($request, $page, $tab) {
+            $rank = in_array($tab, ['saved', 'hidden'], true) ? null : ($page->currentPage() - 1) * $page->perPage() + $index + 1;
+            $card = $this->card($item, $request, $rank);
+
+            return $card === null ? null : $card + ['rating' => $item->latestRating()];
+        })->filter()->values()->all();
 
         return response()->json([
             'data' => $data,

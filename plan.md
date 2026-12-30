@@ -70,7 +70,7 @@
 - **GET /api/v1/recommendations** يبدأ من [RecommendationController](app/Http/Controllers/Api/RecommendationController.php). بدون **type** يعيد عقد توصيات المشاريع القديم. مع **type=project|resource|assessment|role** ينتقل إلى [Sprint6RecommendationController](app/Http/Controllers/Api/Sprint6RecommendationController.php).
 - عند تفعيل **DATA_SCIENCE_RECOMMENDATIONS_ENABLED**، تستدعي قراءة تبويب النوع [RecommendationGenerationService](app/Services/Recommendations/RecommendationGenerationService.php). الـ service يبني مدخلات الطالب والمرشحين، يستدعي FastAPI، يتحقق من المخرجات ومكونات الدرجة، يحفظ النتائج في transaction، ويستخدم cache لمدة خمس دقائق للنتيجة الموافقة للمدخلات.
 - **recommendations** تحمل عناصر التوصية ونسخة الخوارزمية والإعدادات والدرجة وعناصر التفسير وحالة العنصر. قوائم Sprint 6 تتحقق من أهلية العنصر وإمكانية الوصول وحالته ووقت الانتهاء. **saved** و**hidden** و**explanation** لها مسارات خاصة.
-- **rating_options** في بطاقة Sprint 6 تساوي **[1, 2, 3, 4, 5]**. القيمة المسجلة ترجع في رد الـ **POST**. استرجاع آخر تقييم عند إعادة تحميل القائمة يتطلب توسيع عقد القراءة لأن البطاقات الحالية تعرض خيارات التقييم.
+- **rating_options** في بطاقة Sprint 6 تساوي **[1, 2, 3, 4, 5]**. كل عنصر في **GET /api/v1/recommendations**، مع **type** أو بدونه، يعيد **rating** من آخر حدث تقييم محفوظ للطالب على التوصية نفسها، أو **null** قبل أول تقييم. نفس الحقل موجود في قائمتي **saved** و**hidden**. عند إعادة تحميل الصفحة تستخدم الواجهة **data[].rating** لاختيار الزر المناسب.
 - لتصحيح حالة مشروع، ميّز بين **POST /recommendations/{recommendation}/events** لأحداث Sprint 6 و**POST /recommendations/{recommendation}/feedback** الذي يعالجه [RecommendationFeedbackController](app/Http/Controllers/Api/RecommendationFeedbackController.php).
 
 ### عقد تسجيل الحدث

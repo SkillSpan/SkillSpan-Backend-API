@@ -24,6 +24,7 @@ class RecommendationResource extends JsonResource
             'project_id' => (int) $recommendation->candidate_id,
             'access_revoked' => $redacted,
             'project' => $redacted ? null : new ProjectResource($this->project),
+            'rating' => $recommendation->latestRating(),
             'score' => $sensitive($recommendation->score !== null ? (float) $recommendation->score : null),
             'eligibility_state' => $sensitive($recommendation->eligibility_state),
             'matching_state' => $sensitive($recommendation->matching_state),

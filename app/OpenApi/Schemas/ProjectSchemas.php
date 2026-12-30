@@ -134,6 +134,7 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(
     schema: 'Recommendation',
     title: 'Recommendation',
+    required: ['rating'],
     description: 'A stored project-matching recommendation. When `access_revoked` is true every '
         .'result-derived field is nulled out by design.',
     type: 'object',
@@ -142,6 +143,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'type', type: 'string', nullable: true),
         new OA\Property(property: 'project_id', type: 'integer'),
         new OA\Property(property: 'access_revoked', type: 'boolean'),
+        new OA\Property(property: 'rating', description: 'The learner\'s latest recorded rating for this recommendation, or null if unrated.', type: 'integer', maximum: 5, minimum: 1, nullable: true, example: 4),
         new OA\Property(property: 'project', ref: '#/components/schemas/Project', nullable: true),
         new OA\Property(property: 'score', type: 'number', format: 'float', nullable: true),
         new OA\Property(property: 'eligibility_state', type: 'string', nullable: true),

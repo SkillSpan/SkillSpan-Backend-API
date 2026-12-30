@@ -41,6 +41,7 @@ class Sprint6RecommendationTest extends TestCase
 
     public function test_rating_event_returns_the_recorded_rating_on_creation_and_retry(): void
     {
+        config(['services.data_science.recommendations_enabled' => false]);
         $role = Role::create(['name' => 'Learner', 'slug' => 'learner', 'description' => '']);
         $student = User::forceCreate(['name' => 'Student', 'email' => 'rating-student@example.com', 'password' => 'secret', 'status' => 'active', 'email_verified_at' => now()]);
         $student->roles()->attach($role->id);
@@ -50,6 +51,11 @@ class Sprint6RecommendationTest extends TestCase
             'generated_at' => now(),
         ]);
         Sanctum::actingAs($student);
+
+        $list = '/api/v1/recommendations?type=assessment';
+        $this->getJson($list)->assertOk()
+            ->assertJsonStructure(['data' => [['rating']]])
+            ->assertJsonPath('data.0.rating', null);
 
         $url = '/api/v1/recommendations/'.$item->id.'/events';
         $headers = ['Idempotency-Key' => 'rating-1'];
@@ -62,6 +68,15 @@ class Sprint6RecommendationTest extends TestCase
         $this->postJson($url, array_replace($body, ['rating' => 5]), $headers)
             ->assertOk()->assertJsonPath('data.id', $created->json('data.id'))->assertJsonPath('data.rating', 4);
         $this->assertDatabaseCount('recommendation_events', 1);
+        $this->getJson($list)->assertOk()->assertJsonPath('data.0.rating', 4);
+
+        $this->postJson($url, array_replace($body, ['idempotency_key' => 'rating-2', 'rating' => 5]), ['Idempotency-Key' => 'rating-2'])
+            ->assertCreated();
+        $this->getJson($list)->assertOk()->assertJsonPath('data.0.rating', 5);
+
+        $this->postJson($url, array_replace($body, ['idempotency_key' => 'save-1', 'event_type' => 'save', 'rating' => 1]), ['Idempotency-Key' => 'save-1'])
+            ->assertCreated();
+        $this->getJson('/api/v1/recommendations/saved')->assertOk()->assertJsonPath('data.0.rating', 5);
     }
 
     public function test_apply_event_requires_a_successful_project_application(): void

@@ -791,6 +791,32 @@ class ProjectMatchingRecommendationTest extends TestCase
             ->assertJsonPath('data', []);
     }
 
+    public function test_legacy_recommendation_list_returns_the_learners_rating(): void
+    {
+        $learner = $this->createLearner();
+        $snapshot = $this->makeSnapshot($learner, $this->createProject());
+        $this->persist($snapshot, $this->validResult($snapshot));
+        $recommendation = Recommendation::where('user_id', $learner->id)->sole();
+
+        Sanctum::actingAs($learner);
+
+        $this->getJson('/api/v1/recommendations')->assertOk()
+            ->assertJsonStructure(['data' => [['rating']]])
+            ->assertJsonPath('data.0.rating', null);
+
+        $this->postJson('/api/v1/recommendations/'.$recommendation->id.'/events', [
+            'event_type' => 'rating',
+            'version' => $recommendation->algorithm_version,
+            'idempotency_key' => 'legacy-rating',
+            'timestamp' => now()->toIso8601String(),
+            'rating' => 4,
+        ], ['Idempotency-Key' => 'legacy-rating'])->assertCreated();
+
+        $this->getJson('/api/v1/recommendations')->assertOk()
+            ->assertJsonPath('data.0.id', $recommendation->id)
+            ->assertJsonPath('data.0.rating', 4);
+    }
+
     public function test_retrieval_is_paginated_and_newest_first(): void
     {
         $learner = $this->createLearner();

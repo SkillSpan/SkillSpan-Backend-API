@@ -30,6 +30,7 @@ class RecommendationController extends Controller
         );
 
         $recommendations = Recommendation::query()
+            ->withLatestRating()
             ->where('user_id', $request->user()->id)
             ->where('type', 'project')
             ->orderByDesc('generated_at')

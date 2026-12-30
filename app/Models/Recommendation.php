@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Recommendation extends Model
 {
@@ -49,6 +51,26 @@ class Recommendation extends Model
         'gaps' => 'array',
         'engine_configuration' => 'array',
     ];
+
+    public function scopeWithLatestRating(Builder $query): Builder
+    {
+        return $query->addSelect([
+            'latest_rating_metadata' => DB::table('recommendation_events')
+                ->select('metadata')
+                ->whereColumn('recommendation_id', 'recommendations.id')
+                ->whereColumn('user_id', 'recommendations.user_id')
+                ->where('event_type', 'rating')
+                ->orderByDesc('id')
+                ->limit(1),
+        ])->withCasts(['latest_rating_metadata' => 'array']);
+    }
+
+    public function latestRating(): ?int
+    {
+        $rating = $this->latest_rating_metadata['rating'] ?? null;
+
+        return $rating === null ? null : (int) $rating;
+    }
 
     public function user()
     {
