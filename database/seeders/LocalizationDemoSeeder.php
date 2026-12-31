@@ -55,7 +55,9 @@ class LocalizationDemoSeeder extends Seeder
             $user->roles()->attach($learnerRole->id);
             $profile = StudentProfile::forceCreate(['user_id' => $user->id, 'primary_career_role_id' => $career->id,
                 'consent_given' => true, 'weekly_availability_hours' => 10]);
-            $org = Organization::forceCreate(['name' => 'Localization Demo — private fixtures', 'type' => 'training_partner']);
+            $org = Organization::forceCreate(['name' => 'Localization Demo — private fixtures', 'type' => 'training_partner',
+                'description' => 'Synthetic private localization fixture. Not a real organization.',
+                'verification_status' => 'verified', 'verified_at' => now()]);
             $org->members()->attach($user->id, ['role_in_org' => 'member', 'status' => 'active']);
             $project = Project::forceCreate(['organization_id' => $org->id, 'owner_id' => $user->id,
                 'career_role_id' => $career->id, 'type' => 'simulation', 'status' => 'open', 'confidentiality' => 'restricted',

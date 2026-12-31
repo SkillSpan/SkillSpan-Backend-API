@@ -232,6 +232,7 @@ class ArabicApiTest extends TestCase
         $demo = User::findOrFail($manifest['user_id']);
         $this->assertSame(['learner'], $demo->roles->pluck('slug')->all());
         $this->assertSame(1, LearningResource::count());
+        $this->postJson('/api/v1/auth/login', ['email' => $manifest['email'], 'password' => 'random-test-password-123456789'])->assertOk();
         Sanctum::actingAs($demo);
         $this->getJson('/api/v1/projects/'.$manifest['project_id'], ['Accept-Language' => 'ar'])->assertOk()
             ->assertJsonPath('data.title_ar', 'مشروع تجريبي لفحص الترجمة');
