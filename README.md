@@ -241,7 +241,7 @@ Career roles expose both `title_ar` and the frontend alias `name_ar` in Arabic.
 Skills taxonomy exposes `name_ar` and `category_ar` for known catalog names,
 including category names used as taxonomy nodes. Original identifiers stay stable.
 
-Typed recommendations expose optional `title_ar`, `reason_ar` (an array) and
+Typed recommendations expose optional `title_ar`, `reason_ar` (a string preserving line breaks) and
 `limiting_factors_ar`. For empty typed results, `limiting_reasons` and
 `next_actions` use known Arabic system templates under `ar`, with corresponding
 `limiting_reasons_ar` and `next_actions_ar` arrays. Unknown intelligence-generated
@@ -251,6 +251,18 @@ The support handoff system message returns an Arabic `body` under `ar`, plus
 `body_ar` and `body_original`. Human-authored support messages are preserved.
 Stored project/resource translations and notification template translations remain
 optional. Missing content translations must fall back to the original text.
+
+Profile/catalog Arabic fields for specializations, universities, skills and career
+roles require an Arabic request. Do not reuse an English response as an Arabic
+catalog response without refetching. Assessment labels and country `name_ar` are
+available in both languages. Stored project/resource content may include translations
+in either language when populated, depending on the endpoint.
+
+Recommendation explanations include `skill_name_ar` for known skill names in
+`gaps`, `matched_skills` and `unmet_requirements` under Arabic requests. Scalar
+`reason_ar` preserves line breaks. Missing career-role descriptions are filled by
+`CareerRoleDescriptionSeeder` using the existing catalog readiness template,
+without overwriting authored descriptions or changing role activation.
 
 University name translations cover the Arab-country snapshot catalog. Remaining
 global university names require curated translation data and retain their original

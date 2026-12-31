@@ -16,6 +16,7 @@ use App\Services\Support\SupportRequestService;
 use App\Support\ArabicCatalog;
 use App\Support\ArabicMatching;
 use App\Support\ArabicNotification;
+use Database\Seeders\CareerRoleDescriptionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -165,6 +166,51 @@ class ArabicApiTest extends TestCase
         $this->assertSame('أُضيفت مرحلة MVP إلى مشروع A.', ArabicNotification::fields('New milestone added', 'MVP was added to A.')['body_ar']);
         app()->setLocale('en');
         $this->assertSame([], ArabicMatching::fields(['reasons' => $lines]));
+    }
+
+    public function test_persisted_reason_text_and_gap_names_are_translated_on_typed_routes(): void
+    {
+        config(['services.data_science.recommendations_enabled' => false]);
+        $user = User::forceCreate(['name' => 'Learner', 'email' => 'reasons-ar@example.org', 'password' => 'password123', 'status' => 'active', 'email_verified_at' => now()]);
+        $user->roles()->attach(Role::create(['name' => 'Learner', 'slug' => 'learner', 'description' => ''])->id);
+        Sanctum::actingAs($user);
+        $role = CareerRole::forceCreate(['title' => 'Mobile Developer', 'slug' => 'mobile-developer', 'version' => 1, 'status' => 'approved', 'is_active' => true]);
+        foreach (['role' => ['career_role', $role->id, 'Aligned with your target career role: Mobile Developer.', 'متوافق مع مسارك المهني المستهدف: مطور تطبيقات الهاتف.'],
+            'assessment' => ['baseline_assessment', 1, 'Eligible candidate selected by overall fit.', 'تم اختيار هذا الخيار المؤهل بناءً على الملاءمة الإجمالية.']] as $type => [$candidateType, $candidateId, $reason, $arabic]) {
+            $item = Recommendation::create([
+                'user_id' => $user->id, 'type' => $type === 'role' ? 'career_role' : 'assessment',
+                'candidate_type' => $candidateType, 'candidate_id' => $candidateId,
+                'algorithm_version' => 'test-v1', 'eligibility_state' => 'eligible',
+                'reasons' => $reason, 'status' => 'active', 'generated_at' => now(),
+                'limiting_factors' => ['Missing skill: Algorithms.', 'Limited alignment with your target career role.'],
+                'gaps' => [['skill_id' => 17, 'skill_name' => 'Algorithms', 'gap' => 2]],
+            ]);
+            $this->getJson('/api/v1/recommendations?type='.$type, ['Accept-Language' => 'ar'])
+                ->assertOk()->assertJsonPath('data.0.reason', $reason)->assertJsonPath('data.0.reason_ar', $arabic)
+                ->assertJsonPath('data.0.limiting_factors_ar.0', 'مهارة مفقودة: الخوارزميات.')
+                ->assertJsonPath('data.0.limiting_factors_ar.1', 'توافق محدود مع مسارك المهني المستهدف.');
+            $this->getJson('/api/v1/recommendations/'.$item->id.'/explanation', ['Accept-Language' => 'ar'])
+                ->assertOk()->assertJsonPath('data.gaps.0.skill_name_ar', 'الخوارزميات')
+                ->assertJsonPath('data.gaps.0.skill_name', 'Algorithms')->assertJsonPath('data.gaps.0.gap', 2);
+            $this->getJson('/api/v1/recommendations?type='.$type, ['Accept-Language' => 'en'])
+                ->assertOk()->assertJsonMissingPath('data.0.reason_ar');
+        }
+        app()->setLocale('ar');
+        $this->assertSame("تم اختيار هذا الخيار المؤهل بناءً على الملاءمة الإجمالية.\r\nUnknown", ArabicMatching::fields(['reason' => "Eligible candidate selected by overall fit.\r\nUnknown"])['reason_ar']);
+    }
+
+    public function test_missing_role_descriptions_are_filled_without_overwriting_authored_text(): void
+    {
+        $missing = CareerRole::forceCreate(['title' => 'Mobile Developer', 'slug' => 'mobile-developer', 'version' => 1, 'status' => 'approved', 'is_active' => true]);
+        $authored = CareerRole::forceCreate(['title' => 'Custom Role', 'slug' => 'custom-role', 'version' => 1, 'status' => 'draft', 'description' => 'Authored text']);
+        $this->seed(CareerRoleDescriptionSeeder::class);
+        $description = $missing->fresh()->description;
+        $this->assertNotEmpty($description);
+        app()->setLocale('ar');
+        $this->assertArrayHasKey('description_ar', ArabicCatalog::role($missing->fresh()->toArray()));
+        $this->seed(CareerRoleDescriptionSeeder::class);
+        $this->assertSame($description, $missing->fresh()->description);
+        $this->assertSame('Authored text', $authored->fresh()->description);
     }
 
     public function test_catalog_preserves_machine_values_and_dotted_names(): void

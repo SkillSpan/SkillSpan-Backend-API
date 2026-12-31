@@ -10,7 +10,7 @@ use OpenApi\Attributes as OA;
     required: ['id', 'type', 'rating', 'rating_options'],
     properties: [
         new OA\Property(property: 'title_ar', type: 'string', nullable: true),
-        new OA\Property(property: 'reason_ar', type: 'array', items: new OA\Items(type: 'string')),
+        new OA\Property(property: 'reason_ar', type: 'string', nullable: true, description: 'Arabic reason text, preserving the line breaks of the stored reason string.'),
         new OA\Property(property: 'limiting_factors_ar', type: 'array', items: new OA\Items(type: 'string')),
         new OA\Property(property: 'id', type: 'integer', example: 30),
         new OA\Property(property: 'item_id', type: 'integer', example: 1),

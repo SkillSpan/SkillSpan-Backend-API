@@ -12,7 +12,8 @@ use OpenApi\Attributes as OA;
         .'All routes below are the ones actually registered in routes/api.php. '
         .'Send Accept-Language: ar or en. Arabic catalog labels use name_ar, title_ar and description_ar where available. '
         .'Projects and resources may include stored translations. Notifications expose title_ar and body_ar for known templates. '
-        .'Typed recommendation cards expose reason_ar (an array) and limiting_factors_ar. Empty typed lists include limiting_reasons_ar and next_actions_ar. '
+        .'Profile/catalog Arabic twins require ar requests. Assessment translations and country name_ar are available in both locales. '
+        .'Typed recommendation cards expose reason_ar (a string) and limiting_factors_ar (an array). Empty typed lists include limiting_reasons_ar and next_actions_ar. '
         .'Assessment options are objects {value,label,label_ar} in both locales. Submit value unchanged, never label_ar. '
         .'Original labels and IDs stay stable. Unknown catalog names and human-authored text may have no translation.',
 )]

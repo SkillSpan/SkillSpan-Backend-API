@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ArabicCatalog;
 use App\Support\ArabicMatching;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -26,7 +27,7 @@ class ProjectMatchingResource extends JsonResource
             'explanation' => $result['explanation'],
             ...ArabicMatching::fields(['explanation' => $result['explanation'], 'limiting_factors' => $result['limiting_factors']]),
             'limiting_factors' => $result['limiting_factors'],
-            'skill_results' => $result['skill_results'],
+            'skill_results' => ArabicCatalog::skillRows($result['skill_results']),
         ];
     }
 }

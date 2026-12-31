@@ -18,6 +18,7 @@ class MvpCatalogSeeder extends Seeder
         $this->activateMvpSpecializations();
         $this->deactivateOutOfScopeSpecializations();
         $this->deactivateOutOfScopeCareerRoles();
+        $this->call(CareerRoleDescriptionSeeder::class);
 
         $this->flushReferenceCache();
 

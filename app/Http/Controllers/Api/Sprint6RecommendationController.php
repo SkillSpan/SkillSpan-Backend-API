@@ -117,13 +117,13 @@ class Sprint6RecommendationController extends Controller
         }
 
         return response()->json(['data' => [
-            'matched_skills' => $item->matched_skills ?? $item->skill_results ?? [],
-            'gaps' => $item->gaps ?? [],
+            'matched_skills' => ArabicCatalog::skillRows($item->matched_skills ?? $item->skill_results ?? []),
+            'gaps' => ArabicCatalog::skillRows($item->gaps ?? []),
             'goal_relevance' => null,
             'limiting_factors' => $item->limiting_factors ?? [],
             ...ArabicMatching::fields(['limiting_factors' => $item->limiting_factors ?? []]),
             'score_components' => $item->weighted_contributions ?? $item->factors ?? [],
-            'unmet_requirements' => $item->skill_results ?? [],
+            'unmet_requirements' => ArabicCatalog::skillRows($item->skill_results ?? []),
             'expected_growth' => [],
             'algorithm_version' => $item->algorithm_version,
             'config_version' => $item->configuration_version,
@@ -276,7 +276,6 @@ class Sprint6RecommendationController extends Controller
             'career_role_id' => $type === 'role' ? $item->candidate_id : null,
             'type' => $type, 'title' => $target?->title ?? 'Baseline assessment',
             'reason' => $item->reasons, 'limiting_factors' => $item->limiting_factors ?? [],
-            ...ArabicMatching::fields(['limiting_factors' => $item->limiting_factors ?? []]),
             'score_components' => $item->weighted_contributions ?? $item->factors ?? [],
             'rank' => $item->score !== null ? ($item->engine_rank ?? $rank) : null, 'eligible' => $item->eligibility_state === 'eligible',
             'actionable' => $item->eligibility_state === 'eligible' && (! $item->expires_at || $item->expires_at->isFuture()),

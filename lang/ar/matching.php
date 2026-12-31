@@ -2,6 +2,8 @@
 
 return [
     'exact' => [
+        'Eligible candidate selected by overall fit.' => 'تم اختيار هذا الخيار المؤهل بناءً على الملاءمة الإجمالية.',
+        'Limited alignment with your target career role.' => 'توافق محدود مع مسارك المهني المستهدف.',
         'No eligible recommendations are available for this category.' => 'لا توجد توصيات مؤهلة متاحة ضمن هذه الفئة.',
         'Review your career roadmap and complete skill evidence.' => 'راجع خطة مسارك المهني واستكمل أدلة مهاراتك.',
         'No manageable non-critical learning opportunity was identified.' => 'لم تُحدّد فرصة تعلّم مناسبة في المهارات غير الحرجة.',

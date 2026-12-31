@@ -122,6 +122,21 @@ final class ArabicCatalog
         return $coverage;
     }
 
+    public static function skillRows(?array $rows): ?array
+    {
+        if (! app()->isLocale('ar') || $rows === null) {
+            return $rows;
+        }
+
+        foreach ($rows as $index => $row) {
+            if (is_array($row)) {
+                $rows[$index] += self::field('skill_name', 'skills', $row['skill_name'] ?? null);
+            }
+        }
+
+        return $rows;
+    }
+
     public static function references(array $rows, string $group): array
     {
         $labels = Lang::get('catalog.'.$group, [], 'ar');

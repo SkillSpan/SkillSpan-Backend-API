@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Project;
+use App\Support\ArabicCatalog;
 use App\Support\ArabicMatching;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -34,7 +35,7 @@ class RecommendationResource extends JsonResource
             'limiting_factors' => $sensitive($recommendation->limiting_factors),
             'factors' => $sensitive($recommendation->factors),
             'weighted_contributions' => $sensitive($recommendation->weighted_contributions),
-            'skill_results' => $sensitive($recommendation->skill_results),
+            'skill_results' => $sensitive(ArabicCatalog::skillRows($recommendation->skill_results)),
             'algorithm_version' => $sensitive($recommendation->algorithm_version),
             'configuration_version' => $sensitive($recommendation->configuration_version),
             'project_version' => $sensitive($recommendation->project_version),
