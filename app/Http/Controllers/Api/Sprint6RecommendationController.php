@@ -11,6 +11,8 @@ use App\Models\Project;
 use App\Models\Recommendation;
 use App\Services\Projects\ProjectAccessService;
 use App\Services\Recommendations\RecommendationGenerationService;
+use App\Support\ArabicCatalog;
+use App\Support\ArabicMatching;
 use App\Traits\AuditsActions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -94,11 +96,16 @@ class Sprint6RecommendationController extends Controller
             return $card === null ? null : $card + ['rating' => $item->latestRating()];
         })->filter()->values()->all();
 
+        $reasons = $data === [] ? (collect($generation['no_results']['reasons'] ?? [])->pluck('message')->all() ?: ['No eligible recommendations are available for this category.']) : [];
+        $actions = $data === [] ? (collect($generation['no_results']['suggested_steps'] ?? [])->pluck('message')->all() ?: ['Review your career roadmap and complete skill evidence.']) : [];
+        $arabic = ArabicMatching::fields(['limiting_reasons' => $reasons, 'next_actions' => $actions]);
+
         return response()->json([
             'data' => $data,
+            ...$arabic,
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()],
-            'limiting_reasons' => $data === [] ? (collect($generation['no_results']['reasons'] ?? [])->pluck('message')->all() ?: ['No eligible recommendations are available for this category.']) : [],
-            'next_actions' => $data === [] ? (collect($generation['no_results']['suggested_steps'] ?? [])->pluck('message')->all() ?: ['Review your career roadmap and complete skill evidence.']) : [],
+            'limiting_reasons' => $arabic['limiting_reasons_ar'] ?? $reasons,
+            'next_actions' => $arabic['next_actions_ar'] ?? $actions,
         ]);
     }
 
@@ -114,6 +121,7 @@ class Sprint6RecommendationController extends Controller
             'gaps' => $item->gaps ?? [],
             'goal_relevance' => null,
             'limiting_factors' => $item->limiting_factors ?? [],
+            ...ArabicMatching::fields(['limiting_factors' => $item->limiting_factors ?? []]),
             'score_components' => $item->weighted_contributions ?? $item->factors ?? [],
             'unmet_requirements' => $item->skill_results ?? [],
             'expected_growth' => [],
@@ -255,12 +263,20 @@ class Sprint6RecommendationController extends Controller
             return null;
         }
 
+        $title = $target?->title ?? 'Baseline assessment';
+        $titleAr = $target?->title_ar
+            ?: ($type === 'role' ? ArabicCatalog::label('roles', $title)
+                : ($type === 'assessment' ? 'تقييم المهارات الأولي' : null));
+
         return [
+            ...(app()->isLocale('ar') && $titleAr ? ['title_ar' => $titleAr] : []),
+            ...ArabicMatching::fields(['reason' => $item->reasons, 'limiting_factors' => $item->limiting_factors ?? []]),
             'id' => $item->id, 'item_id' => $item->candidate_id,
             'project_id' => $type === 'project' ? $item->candidate_id : null,
             'career_role_id' => $type === 'role' ? $item->candidate_id : null,
             'type' => $type, 'title' => $target?->title ?? 'Baseline assessment',
             'reason' => $item->reasons, 'limiting_factors' => $item->limiting_factors ?? [],
+            ...ArabicMatching::fields(['limiting_factors' => $item->limiting_factors ?? []]),
             'score_components' => $item->weighted_contributions ?? $item->factors ?? [],
             'rank' => $item->score !== null ? ($item->engine_rank ?? $rank) : null, 'eligible' => $item->eligibility_state === 'eligible',
             'actionable' => $item->eligibility_state === 'eligible' && (! $item->expires_at || $item->expires_at->isFuture()),

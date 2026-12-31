@@ -126,6 +126,7 @@ use OpenApi\Attributes as OA;
     title: 'BaselineAssessment',
     type: 'object',
     properties: [
+        new OA\Property(property: 'questions', type: 'array', items: new OA\Items(ref: '#/components/schemas/AssessmentQuestion')),
         new OA\Property(property: 'id', type: 'integer'),
         new OA\Property(property: 'student_profile_id', type: 'integer', nullable: true),
         new OA\Property(property: 'status', type: 'string', nullable: true, example: 'in_progress'),
@@ -146,6 +147,29 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'answer', type: 'string', nullable: true),
         new OA\Property(property: 'report_reason', type: 'string', nullable: true),
         new OA\Property(property: 'created_at', type: 'string', format: 'date-time', nullable: true),
+    ],
+)]
+#[OA\Schema(
+    schema: 'AssessmentOption',
+    required: ['value', 'label', 'label_ar'],
+    type: 'object',
+    properties: [
+        new OA\Property(property: 'value', type: 'string', description: 'Immutable snapshot option. Submit this exact string as answer, in every language.'),
+        new OA\Property(property: 'label', type: 'string', description: 'Original English display text.'),
+        new OA\Property(property: 'label_ar', type: 'string', nullable: true, description: 'Arabic display text, or null for unknown or changed snapshots. Never submit this label.'),
+    ],
+)]
+#[OA\Schema(
+    schema: 'AssessmentQuestion',
+    type: 'object',
+    properties: [
+        new OA\Property(property: 'item_id', type: 'string'),
+        new OA\Property(property: 'item_type', type: 'string'),
+        new OA\Property(property: 'question_text', type: 'string'),
+        new OA\Property(property: 'question_text_ar', type: 'string', description: 'Optional matching snapshot translation. Returned in both locales when known.'),
+        new OA\Property(property: 'options', type: 'array', items: new OA\Items(ref: '#/components/schemas/AssessmentOption')),
+        new OA\Property(property: 'options_original', type: 'array', description: 'Original strings in the same order, for clients migrating from the previous contract.', items: new OA\Items(type: 'string')),
+        new OA\Property(property: 'options_ar', type: 'array', description: 'Optional translated labels in the same frozen order.', items: new OA\Items(type: 'string')),
     ],
 )]
 class DecisionSchemas {}

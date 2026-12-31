@@ -15,6 +15,8 @@ class Sprint6RecommendationTest extends TestCase
 
     public function test_feedback_is_versioned_idempotent_and_private(): void
     {
+        config(['services.data_science.recommendations_enabled' => true,
+            'services.data_science.service_token' => '']);
         $role = Role::create(['name' => 'Learner', 'slug' => 'learner', 'description' => '']);
         $student = User::forceCreate(['name' => 'Student', 'email' => 'student@example.com', 'password' => 'secret', 'status' => 'active', 'email_verified_at' => now()]);
         $other = User::forceCreate(['name' => 'Other', 'email' => 'other@example.com', 'password' => 'secret', 'status' => 'active', 'email_verified_at' => now()]);

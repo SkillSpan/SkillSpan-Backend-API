@@ -18,6 +18,7 @@ class ProjectEndpoints
             .'receives 422. Protected by auth:sanctum + account.active + role:learner.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'search',
                 in: 'query',
@@ -148,6 +149,7 @@ class ProjectEndpoints
             .'by auth:sanctum + account.active + role:learner.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',
@@ -192,6 +194,7 @@ class ProjectEndpoints
     #[OA\Post(
         path: '/v1/projects',
         operationId: 'projectsStore',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Projects'],
         summary: 'Create a project (starts as a draft)',
         description: 'Creates a project owned by the caller or by a named company representative. The project '
@@ -333,6 +336,7 @@ class ProjectEndpoints
             .'ProjectLifecycleService. Protected by auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',
@@ -468,6 +472,7 @@ class ProjectEndpoints
             .'platform admin) is enforced by ProjectLifecycleService. Protected by auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',
@@ -530,6 +535,7 @@ class ProjectEndpoints
             .'platform admin) is enforced by ProjectLifecycleService. Protected by auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',
@@ -592,6 +598,7 @@ class ProjectEndpoints
             .'project they own. Protected by auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',
@@ -663,6 +670,7 @@ class ProjectEndpoints
             .'auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',
@@ -734,6 +742,7 @@ class ProjectEndpoints
             .'auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',
@@ -808,6 +817,7 @@ class ProjectEndpoints
             .'id sent to the Data Science service. Protected by auth:sanctum + account.active + role:learner.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',

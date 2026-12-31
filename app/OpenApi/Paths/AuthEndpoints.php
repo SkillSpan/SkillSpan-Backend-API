@@ -9,6 +9,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/register',
         operationId: 'authRegister',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Register an individual learner account',
         description: 'Creates an individual (learner) account, stores the terms/privacy acceptance '
@@ -66,6 +67,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/register/organization',
         operationId: 'authRegisterOrganization',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Register an organization account',
         description: 'Creates a company / university / training-partner account. A proof document '
@@ -132,6 +134,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/verify',
         operationId: 'authVerify',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Verify the email OTP and activate the account',
         description: 'Validates the 6-digit code sent by email. Unknown emails and wrong codes return the '
@@ -170,6 +173,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/resend-otp',
         operationId: 'authResendOtp',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Resend the email verification code',
         description: 'Always returns the same neutral response regardless of whether the email exists, to '
@@ -204,6 +208,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/login',
         operationId: 'authLogin',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Log in (individual accounts)',
         description: 'Authenticates an account and sets an HttpOnly session cookie. The JSON body exposes a Bearer token only '
@@ -248,6 +253,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/login/google',
         operationId: 'authLoginGoogle',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Log in or register with Google',
         description: 'Verifies a Google ID token server-side, then logs in or creates an individual learner '
@@ -295,6 +301,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/login/organization',
         operationId: 'authLoginOrganization',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Log in (organization administrator accounts)',
         description: 'Organization-scoped login that sets an HttpOnly session cookie. Rejects individual accounts, and blocks accounts whose '
@@ -340,6 +347,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/forgot-password',
         operationId: 'authForgotPassword',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Request a password reset code',
         description: 'Sends a password reset code when the account exists; the response is always the same '
@@ -374,6 +382,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/forgot-password/resend',
         operationId: 'authResendPasswordReset',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Resend the password reset code',
         description: 'Re-sends the reset code while respecting the resend interval. Always neutral.',
@@ -407,6 +416,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/forgot-password/verify',
         operationId: 'authVerifyPasswordReset',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Verify the password reset code (without consuming it)',
         description: 'Checks that the reset code is valid so the frontend can move to the "set new password" '
@@ -437,6 +447,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/reset-password',
         operationId: 'authResetPassword',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Reset the password using the emailed code',
         description: 'Validates the reset code and updates the account password.',
@@ -476,6 +487,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/logout',
         operationId: 'authLogout',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Log out of the current device',
         description: 'Revokes only the Sanctum token used for this request and marks the matching '
@@ -505,6 +517,7 @@ class AuthEndpoints
     #[OA\Post(
         path: '/v1/auth/logout-all',
         operationId: 'authLogoutAll',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Log out of all devices',
         description: 'Revokes every Sanctum token belonging to the user, including the one used for this '

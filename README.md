@@ -27,7 +27,7 @@ of the selected representation.
 - Arabic matching responses may include `reasons_ar`, `explanation_ar` and
   `limiting_factors_ar`. Unknown lines remain in the original language.
 - For baseline assessments, display `question_text_ar` and `options_ar[i]`
-  when present. **Always submit the original `options[i]` value** with the
+  when present. **Always submit the original `options[i].value` string** with the
   original question ID. Arabic labels are returned only for matching snapshot
   text and choices. Existing attempts and scoring payloads remain unchanged.
 - Read `title_ar` and `body_ar` independently for supported notifications.
@@ -206,6 +206,55 @@ Challenges faced during the VPS deployment and how they were resolved are docume
 [`docs/notes.md`](docs/notes.md).
 
 ---
+
+## Arabic frontend contract update
+
+Send `Accept-Language: ar` or `en`. Swagger exposes this header for API operations.
+Responses include `Content-Language` and `Vary: Accept-Language`.
+
+Assessment `questions[].options` now contains objects in **both** languages.
+This replaces the previous string-array response contract. Update clients to read
+the object fields before consuming the new response. The internal frozen bank
+and the data-science scoring payload still contain the original strings.
+
+```json
+{
+  "question_text": "What is Git used for?",
+  "question_text_ar": "فيم يُستخدم Git؟",
+  "options": [
+    {
+      "value": "Tracking changes to source code over time",
+      "label": "Tracking changes to source code over time",
+      "label_ar": "تتبع تغييرات الشيفرة المصدرية بمرور الوقت"
+    }
+  ]
+}
+```
+
+The example above shows one choice only. Display `label_ar ?? label` in Arabic,
+and `label` in English. Submit the exact `value` as `answer`. Known frozen
+translations are included even when the requested language is English. Unknown
+or changed snapshots have `label_ar: null` and no `question_text_ar`.
+`options_original` retains the original string array for migration.
+
+Career roles expose both `title_ar` and the frontend alias `name_ar` in Arabic.
+Skills taxonomy exposes `name_ar` and `category_ar` for known catalog names,
+including category names used as taxonomy nodes. Original identifiers stay stable.
+
+Typed recommendations expose optional `title_ar`, `reason_ar` (an array) and
+`limiting_factors_ar`. For empty typed results, `limiting_reasons` and
+`next_actions` use known Arabic system templates under `ar`, with corresponding
+`limiting_reasons_ar` and `next_actions_ar` arrays. Unknown intelligence-generated
+text remains original until the data-science localization handoff is implemented.
+
+The support handoff system message returns an Arabic `body` under `ar`, plus
+`body_ar` and `body_original`. Human-authored support messages are preserved.
+Stored project/resource translations and notification template translations remain
+optional. Missing content translations must fall back to the original text.
+
+University name translations cover the Arab-country snapshot catalog. Remaining
+global university names require curated translation data and retain their original
+names. This release does not claim complete global university-name translation.
 
 ## License
 

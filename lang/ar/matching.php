@@ -2,6 +2,8 @@
 
 return [
     'exact' => [
+        'No eligible recommendations are available for this category.' => 'لا توجد توصيات مؤهلة متاحة ضمن هذه الفئة.',
+        'Review your career roadmap and complete skill evidence.' => 'راجع خطة مسارك المهني واستكمل أدلة مهاراتك.',
         'No manageable non-critical learning opportunity was identified.' => 'لم تُحدّد فرصة تعلّم مناسبة في المهارات غير الحرجة.',
         "The project strongly aligns with the learner's target career role." => 'يتوافق المشروع بدرجة كبيرة مع الدور الوظيفي المستهدف.',
         "The project partially aligns with the learner's target career role." => 'يتوافق المشروع جزئياً مع الدور الوظيفي المستهدف.',

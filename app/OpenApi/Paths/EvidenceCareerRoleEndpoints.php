@@ -9,6 +9,7 @@ class EvidenceCareerRoleEndpoints
     #[OA\Post(
         path: '/v1/evidence',
         operationId: 'evidenceStore',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Evidence'],
         summary: 'Submit evidence for a skill',
         description: 'Creates a new evidence record for the authenticated learner, linked to an active skill. '
@@ -83,6 +84,7 @@ class EvidenceCareerRoleEndpoints
             .'part of the query.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'status',
                 in: 'query',
@@ -120,6 +122,7 @@ class EvidenceCareerRoleEndpoints
             .'learner\'s record is indistinguishable from a missing one (404).',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Evidence record id.', schema: new OA\Schema(type: 'integer'), example: 301),
         ],
         responses: [
@@ -154,6 +157,7 @@ class EvidenceCareerRoleEndpoints
             .'`422 INVALID_EVIDENCE_TRANSITION` rather than silently rewritten (SRS BR-EVA-06).',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Evidence record id.', schema: new OA\Schema(type: 'integer'), example: 301),
         ],
         requestBody: new OA\RequestBody(
@@ -209,6 +213,7 @@ class EvidenceCareerRoleEndpoints
             .'also returned in the `X-Request-ID` header.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'specialization_id',
                 in: 'query',
@@ -279,6 +284,7 @@ class EvidenceCareerRoleEndpoints
             .'learner or a project out of a role they already reference. The response echoes a `request_id`.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Career role id.', schema: new OA\Schema(type: 'integer'), example: 3),
         ],
         responses: [
@@ -314,6 +320,7 @@ class EvidenceCareerRoleEndpoints
             .'`CAREER_ROLE_NO_SKILLS`. The response echoes a `request_id`.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Career role id.', schema: new OA\Schema(type: 'integer'), example: 3),
         ],
         responses: [
@@ -340,6 +347,7 @@ class EvidenceCareerRoleEndpoints
     #[OA\Get(
         path: '/v1/saved-career-roles',
         operationId: 'savedCareerRolesIndex',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Career Roles'],
         summary: 'List the career roles the caller has saved',
         description: 'Returns the caller\'s saved career roles, most recently saved first. '
@@ -396,6 +404,7 @@ class EvidenceCareerRoleEndpoints
             .'being stored.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Career role id.', schema: new OA\Schema(type: 'integer'), example: 12),
         ],
         responses: [
@@ -435,6 +444,7 @@ class EvidenceCareerRoleEndpoints
             .'answers 200 with `is_saved: false`, so the client never has to guess the previous state.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Career role id.', schema: new OA\Schema(type: 'integer'), example: 12),
         ],
         responses: [

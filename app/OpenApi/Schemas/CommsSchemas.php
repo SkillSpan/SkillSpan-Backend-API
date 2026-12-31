@@ -67,6 +67,8 @@ use OpenApi\Attributes as OA;
     description: 'An in-app notification (App\Http\Resources\NotificationResource).',
     type: 'object',
     properties: [
+        new OA\Property(property: 'title_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
+        new OA\Property(property: 'body_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
         new OA\Property(property: 'id', type: 'integer'),
         new OA\Property(property: 'category', type: 'string', nullable: true),
         new OA\Property(property: 'channel', type: 'string', nullable: true),

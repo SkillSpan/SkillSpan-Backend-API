@@ -12,7 +12,7 @@ final class ArabicMatching
 
         $fields = [];
         foreach ($values as $key => $lines) {
-            if (is_array($lines) && $lines && array_is_list($lines) && count(array_filter($lines, 'is_string')) === count($lines)) {
+            if (is_array($lines) && array_is_list($lines) && count(array_filter($lines, 'is_string')) === count($lines)) {
                 $fields[$key.'_ar'] = array_map(self::line(...), $lines);
             }
         }

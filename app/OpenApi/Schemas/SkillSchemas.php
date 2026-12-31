@@ -10,6 +10,8 @@ use OpenApi\Attributes as OA;
     description: 'A skill from the taxonomy (skills table, with aliases/parent/children/career roles eager-loaded).',
     type: 'object',
     properties: [
+        new OA\Property(property: 'name_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
+        new OA\Property(property: 'category_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
         new OA\Property(property: 'id', type: 'integer', example: 15),
         new OA\Property(property: 'name', type: 'string', example: 'PHP'),
         new OA\Property(property: 'slug', type: 'string', nullable: true, example: 'php'),
@@ -90,6 +92,9 @@ use OpenApi\Attributes as OA;
         .'independent of approval — a role can be approved and still be outside the current product scope.',
     type: 'object',
     properties: [
+        new OA\Property(property: 'title_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
+        new OA\Property(property: 'name_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
+        new OA\Property(property: 'description_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
         new OA\Property(property: 'id', type: 'integer', example: 3),
         new OA\Property(property: 'title', type: 'string', example: 'Backend Developer'),
         new OA\Property(property: 'version', type: 'integer', example: 1),

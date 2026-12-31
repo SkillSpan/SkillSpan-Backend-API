@@ -32,6 +32,7 @@ class RouteInventoryEndpoints
     #[OA\Delete(
         path: '/v1/company/profile/logo',
         operationId: 'routeInventory0001',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Company'],
         summary: 'Delete company profile logo',
         description: 'Delete company profile logo. The response schema below shows the fields returned on success.',
@@ -52,6 +53,7 @@ class RouteInventoryEndpoints
         description: 'Revoke share link learner professional record share links. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'link', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -66,6 +68,7 @@ class RouteInventoryEndpoints
     #[OA\Delete(
         path: '/v1/profile/avatar',
         operationId: 'routeInventory0003',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Delete profile avatar',
         description: 'Delete profile avatar. The response schema below shows the fields returned on success.',
@@ -86,6 +89,7 @@ class RouteInventoryEndpoints
         description: 'Delete projects team assignments. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'application', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
@@ -106,6 +110,7 @@ class RouteInventoryEndpoints
         description: 'Destroy list talent lists. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'list', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -125,6 +130,7 @@ class RouteInventoryEndpoints
         description: 'Destroy list candidate talent lists candidates. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'list', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'student', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
@@ -144,6 +150,7 @@ class RouteInventoryEndpoints
         summary: 'Get _pulse',
         description: 'Get _pulse. The response schema below shows the fields returned on success.',
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'token', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -161,6 +168,7 @@ class RouteInventoryEndpoints
         description: 'Exceptions admin evaluation exceptions. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'type', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -179,6 +187,7 @@ class RouteInventoryEndpoints
         description: 'Pending admin learning activities pending. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
@@ -197,6 +206,7 @@ class RouteInventoryEndpoints
         description: 'List admin learning resources. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
@@ -215,6 +225,7 @@ class RouteInventoryEndpoints
         description: 'List admin moderation cases. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'status', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -228,6 +239,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/admin/rubrics',
         operationId: 'routeInventory0012',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Admin'],
         summary: 'List admin rubrics',
         description: 'List admin rubrics. The response schema below shows the fields returned on success.',
@@ -248,6 +260,7 @@ class RouteInventoryEndpoints
         description: 'Get applications. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'application', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -262,6 +275,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/company/analytics/funnel',
         operationId: 'routeInventory0014',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Company'],
         summary: 'Funnel company analytics funnel',
         description: 'Funnel company analytics funnel. The response schema below shows the fields returned on success.',
@@ -277,6 +291,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/company/dashboard',
         operationId: 'routeInventory0015',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Company'],
         summary: 'Get company dashboard',
         description: 'Get company dashboard. The response schema below shows the fields returned on success.',
@@ -297,6 +312,7 @@ class RouteInventoryEndpoints
         description: 'Download company profile documents. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'document', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -316,6 +332,7 @@ class RouteInventoryEndpoints
         description: 'List company projects. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'career_role_id', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'q', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -340,6 +357,7 @@ class RouteInventoryEndpoints
         description: 'Get company projects. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -354,6 +372,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/evaluations/tasks',
         operationId: 'routeInventory0019',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Evaluations'],
         summary: 'Tasks evaluations tasks',
         description: 'Tasks evaluations tasks. The response schema below shows the fields returned on success.',
@@ -374,6 +393,7 @@ class RouteInventoryEndpoints
         description: 'Get evaluations. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'evaluation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -393,6 +413,7 @@ class RouteInventoryEndpoints
         description: 'List evaluations disputes. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'evaluation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -407,6 +428,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/learner/disputes',
         operationId: 'routeInventory0022',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner'],
         summary: 'Mine learner disputes',
         description: 'Mine learner disputes. The response schema below shows the fields returned on success.',
@@ -422,6 +444,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/learner/evaluations',
         operationId: 'routeInventory0023',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner'],
         summary: 'Results learner evaluations',
         description: 'Results learner evaluations. The response schema below shows the fields returned on success.',
@@ -442,6 +465,7 @@ class RouteInventoryEndpoints
         description: 'List learner messages. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
@@ -455,6 +479,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/learner/professional-record',
         operationId: 'routeInventory0025',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner'],
         summary: 'Get learner professional record',
         description: 'Get learner professional record. The response schema below shows the fields returned on success.',
@@ -475,6 +500,7 @@ class RouteInventoryEndpoints
         description: 'Export learner professional record export. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'format', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'sections', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
         ],
@@ -489,6 +515,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/learner/professional-record/share-links',
         operationId: 'routeInventory0027',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner'],
         summary: 'Share links learner professional record share links',
         description: 'Share links learner professional record share links. The response schema below shows the fields returned on success.',
@@ -504,6 +531,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/profile/avatar',
         operationId: 'routeInventory0028',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Avatar profile avatar',
         description: 'Avatar profile avatar. The response schema below shows the fields returned on success.',
@@ -519,6 +547,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/profile/me',
         operationId: 'routeInventory0029',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Get profile me',
         description: 'Get profile me. The response schema below shows the fields returned on success.',
@@ -534,6 +563,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/profile/me/contact-preferences',
         operationId: 'routeInventory0030',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Preferences profile me contact preferences',
         description: 'Preferences profile me contact preferences. The response schema below shows the fields returned on success.',
@@ -549,6 +579,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/profile/me/talent-visibility',
         operationId: 'routeInventory0031',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Visibility profile me talent visibility',
         description: 'Visibility profile me talent visibility. The response schema below shows the fields returned on success.',
@@ -569,6 +600,7 @@ class RouteInventoryEndpoints
         description: 'Project projects evaluations. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -588,6 +620,7 @@ class RouteInventoryEndpoints
         description: 'Index extensions projects extension requests. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -607,6 +640,7 @@ class RouteInventoryEndpoints
         description: 'Milestones projects milestones. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -626,6 +660,7 @@ class RouteInventoryEndpoints
         description: 'Get projects self reflection. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -645,6 +680,7 @@ class RouteInventoryEndpoints
         description: 'List projects submissions. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'milestone_id', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'mine', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
@@ -666,6 +702,7 @@ class RouteInventoryEndpoints
         description: 'Get projects team. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -685,6 +722,7 @@ class RouteInventoryEndpoints
         description: 'Workspace projects workspace. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -703,6 +741,7 @@ class RouteInventoryEndpoints
         summary: 'Public record',
         description: 'Public record. The response schema below shows the fields returned on success.',
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'token', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -720,6 +759,7 @@ class RouteInventoryEndpoints
         description: 'Returns hidden cards, including the learner\'s latest rating or null for each recommendation.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
         ],
@@ -739,6 +779,7 @@ class RouteInventoryEndpoints
         description: 'Returns saved cards, including the learner\'s latest rating or null for each recommendation.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
         ],
@@ -758,6 +799,7 @@ class RouteInventoryEndpoints
         description: 'Explanation recommendations explanation. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'recommendation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -777,6 +819,7 @@ class RouteInventoryEndpoints
         description: 'List roadmap actions resources. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'action', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -791,6 +834,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/rubrics',
         operationId: 'routeInventory0044',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Rubrics'],
         summary: 'List rubrics',
         description: 'List rubrics. The response schema below shows the fields returned on success.',
@@ -811,6 +855,7 @@ class RouteInventoryEndpoints
         description: 'Get submissions. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'submission', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -830,6 +875,7 @@ class RouteInventoryEndpoints
         description: 'File submissions file. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'submission', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -849,6 +895,7 @@ class RouteInventoryEndpoints
         description: 'First pass submissions first pass check. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'submission', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -868,6 +915,7 @@ class RouteInventoryEndpoints
         description: 'Avatar support avatar. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'user', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -887,6 +935,7 @@ class RouteInventoryEndpoints
         description: 'List support requests. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
         ],
@@ -906,6 +955,7 @@ class RouteInventoryEndpoints
         description: 'Get support requests. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'supportRequest', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -925,6 +975,7 @@ class RouteInventoryEndpoints
         description: 'Index notes talent candidates notes. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'student', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
         ],
@@ -940,6 +991,7 @@ class RouteInventoryEndpoints
     #[OA\Get(
         path: '/v1/talent/funnel',
         operationId: 'routeInventory0052',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Talent Discovery'],
         summary: 'Funnel talent funnel',
         description: 'Funnel talent funnel. The response schema below shows the fields returned on success.',
@@ -960,6 +1012,7 @@ class RouteInventoryEndpoints
         description: 'List talent invitations me. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
         ],
@@ -979,6 +1032,7 @@ class RouteInventoryEndpoints
         description: 'Get talent invitations. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'invitation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -998,6 +1052,7 @@ class RouteInventoryEndpoints
         description: 'Index lists talent lists. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
@@ -1016,6 +1071,7 @@ class RouteInventoryEndpoints
         description: 'Show list talent lists. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'list', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -1035,6 +1091,7 @@ class RouteInventoryEndpoints
         description: 'Get team invitations. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'invitation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -1053,6 +1110,7 @@ class RouteInventoryEndpoints
         summary: 'Verify',
         description: 'Verify. The response schema below shows the fields returned on success.',
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'reference', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -1070,6 +1128,7 @@ class RouteInventoryEndpoints
         description: 'Update admin rubric versions. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'rubric', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'title', type: 'string'), new OA\Property(property: 'description', type: 'string'), new OA\Property(property: 'applicable_project_types', type: 'array', items: new OA\Items(type: 'object', additionalProperties: true)), new OA\Property(property: 'score_min', type: 'number'), new OA\Property(property: 'score_max', type: 'number'), new OA\Property(property: 'dimensions', type: 'array', items: new OA\Items(type: 'object', additionalProperties: true))]))),
@@ -1086,6 +1145,7 @@ class RouteInventoryEndpoints
     #[OA\Patch(
         path: '/v1/auth/me',
         operationId: 'routeInventory0060',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Update me auth me',
         description: 'Update me auth me. The response schema below shows the fields returned on success.',
@@ -1108,6 +1168,7 @@ class RouteInventoryEndpoints
         description: 'Update evaluations. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'evaluation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'dimension_scores', type: 'array', items: new OA\Items(type: 'object', additionalProperties: true)), new OA\Property(property: 'team_outcome', type: 'string'), new OA\Property(property: 'individual_contribution', type: 'string'), new OA\Property(property: 'improvement_guidance', type: 'string'), new OA\Property(property: 'confidential_notes', type: 'string')]))),
@@ -1129,6 +1190,7 @@ class RouteInventoryEndpoints
         description: 'Decide extension extension requests. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'extension', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'decision', type: 'string'), new OA\Property(property: 'new_due_date', type: 'string'), new OA\Property(property: 'reason', type: 'string')], required: ['decision']))),
@@ -1150,6 +1212,7 @@ class RouteInventoryEndpoints
         description: 'Update milestone milestones. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'milestone', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'title', type: 'string'), new OA\Property(property: 'description', type: 'string'), new OA\Property(property: 'required_deliverables', type: 'array', items: new OA\Items(type: 'object', additionalProperties: true)), new OA\Property(property: 'submission_type', type: 'string'), new OA\Property(property: 'due_date', type: 'string'), new OA\Property(property: 'effective_deadline', type: 'string'), new OA\Property(property: 'status', type: 'string'), new OA\Property(property: 'order_index', type: 'integer')]))),
@@ -1171,6 +1234,7 @@ class RouteInventoryEndpoints
         description: 'Mark as read notifications read. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'notification', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -1186,6 +1250,7 @@ class RouteInventoryEndpoints
     #[OA\Patch(
         path: '/v1/profile/me',
         operationId: 'routeInventory0065',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Update profile me',
         description: 'Update profile me. The response schema below shows the fields returned on success.',
@@ -1203,6 +1268,7 @@ class RouteInventoryEndpoints
     #[OA\Patch(
         path: '/v1/profile/me/contact-preferences',
         operationId: 'routeInventory0066',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Update preferences profile me contact preferences',
         description: 'Update preferences profile me contact preferences. The response schema below shows the fields returned on success.',
@@ -1220,6 +1286,7 @@ class RouteInventoryEndpoints
     #[OA\Patch(
         path: '/v1/profile/me/talent-visibility',
         operationId: 'routeInventory0067',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Update visibility profile me talent visibility',
         description: 'Update visibility profile me talent visibility. The response schema below shows the fields returned on success.',
@@ -1242,6 +1309,7 @@ class RouteInventoryEndpoints
         description: 'Progress roadmap actions progress. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'action', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'progress_value', type: 'number'), new OA\Property(property: 'completion_evidence', type: 'string')], required: ['progress_value']))),
@@ -1263,6 +1331,7 @@ class RouteInventoryEndpoints
         description: 'Update list talent lists. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'list', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'name', type: 'string'), new OA\Property(property: 'description', type: 'string')]))),
@@ -1279,6 +1348,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/admin/evaluation-exceptions',
         operationId: 'routeInventory0070',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Admin'],
         summary: 'Store exception admin evaluation exceptions',
         description: 'Store exception admin evaluation exceptions. The response schema below shows the fields returned on success.',
@@ -1301,6 +1371,7 @@ class RouteInventoryEndpoints
         description: 'Review admin learning activities review. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'activity', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'accepted', type: 'boolean'), new OA\Property(property: 'notes', type: 'string')], required: ['accepted', 'notes']))),
@@ -1317,6 +1388,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/admin/learning-resources',
         operationId: 'routeInventory0072',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Admin'],
         summary: 'Create admin learning resources',
         description: 'Create admin learning resources. The response schema below shows the fields returned on success.',
@@ -1339,6 +1411,7 @@ class RouteInventoryEndpoints
         description: 'Approve admin learning resources approve. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'resource', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'reviewed_content_and_access', type: 'string')], required: ['reviewed_content_and_access']))),
@@ -1360,6 +1433,7 @@ class RouteInventoryEndpoints
         description: 'Deactivate admin learning resources deactivate. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'resource', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -1380,6 +1454,7 @@ class RouteInventoryEndpoints
         description: 'Decide admin moderation cases decide. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'case', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'decision', type: 'string'), new OA\Property(property: 'reason', type: 'string'), new OA\Property(property: 'classification', type: 'string'), new OA\Property(property: 'corrective_action', type: 'string'), new OA\Property(property: 'outcome_reason', type: 'string'), new OA\Property(property: 'resolution_notes', type: 'string'), new OA\Property(property: 'replacement_evaluator_id', type: 'integer')], required: ['decision', 'reason']))),
@@ -1401,6 +1476,7 @@ class RouteInventoryEndpoints
         description: 'Deactivate admin rubric versions deactivate. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'rubric', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'reason', type: 'string')], required: ['reason']))),
@@ -1422,6 +1498,7 @@ class RouteInventoryEndpoints
         description: 'Publish admin rubric versions publish. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'rubric', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'reason', type: 'string'), new OA\Property(property: 'effective_date', type: 'string')], required: ['reason']))),
@@ -1438,6 +1515,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/admin/rubrics',
         operationId: 'routeInventory0078',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Admin'],
         summary: 'Create admin rubrics',
         description: 'Create admin rubrics. The response schema below shows the fields returned on success.',
@@ -1460,6 +1538,7 @@ class RouteInventoryEndpoints
         description: 'Store version admin rubrics versions. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'rubric', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -1480,6 +1559,7 @@ class RouteInventoryEndpoints
         description: 'Decide for application applications decision. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'application', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'status', type: 'string'), new OA\Property(property: 'reason', type: 'string')], required: ['status']))),
@@ -1496,6 +1576,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/auth/change-password',
         operationId: 'routeInventory0081',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Change password auth change password',
         description: 'Change password auth change password. The response schema below shows the fields returned on success.',
@@ -1513,6 +1594,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/auth/check-email',
         operationId: 'routeInventory0082',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Authentication'],
         summary: 'Check email auth check email',
         description: 'Check email auth check email. The response schema below shows the fields returned on success.',
@@ -1527,6 +1609,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/company/profile/documents',
         operationId: 'routeInventory0083',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Company'],
         summary: 'Upload document company profile documents',
         description: 'Upload document company profile documents. The response schema below shows the fields returned on success.',
@@ -1544,6 +1627,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/company/profile/logo',
         operationId: 'routeInventory0084',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Company'],
         summary: 'Upload company profile logo',
         description: 'Upload company profile logo. The response schema below shows the fields returned on success.',
@@ -1561,6 +1645,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/evaluations',
         operationId: 'routeInventory0085',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Evaluations'],
         summary: 'Create evaluations',
         description: 'Create evaluations. The response schema below shows the fields returned on success.',
@@ -1583,6 +1668,7 @@ class RouteInventoryEndpoints
         description: 'Conflict evaluations conflict. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'evaluation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'reason', type: 'string')], required: ['reason']))),
@@ -1604,6 +1690,7 @@ class RouteInventoryEndpoints
         description: 'Correction evaluations corrections. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'evaluation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'reason', type: 'string')], required: ['reason']))),
@@ -1625,6 +1712,7 @@ class RouteInventoryEndpoints
         description: 'Create evaluations disputes. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'evaluation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'grounds', type: 'string'), new OA\Property(property: 'disputed_criteria', type: 'array', items: new OA\Items(type: 'object', additionalProperties: true)), new OA\Property(property: 'evidence', type: 'string'), new OA\Property(property: 'exception_id', type: 'integer')], required: ['grounds']))),
@@ -1646,6 +1734,7 @@ class RouteInventoryEndpoints
         description: 'Submit evaluations submit. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'evaluation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -1666,6 +1755,7 @@ class RouteInventoryEndpoints
         description: 'Verification professional record items verification. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'item', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'verification', type: 'string')]))),
@@ -1682,6 +1772,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/learner/professional-record/share-links',
         operationId: 'routeInventory0091',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner'],
         summary: 'Create share link learner professional record share links',
         description: 'Create share link learner professional record share links. The response schema below shows the fields returned on success.',
@@ -1704,6 +1795,7 @@ class RouteInventoryEndpoints
         description: 'Store extension milestones extension requests. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'milestone', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'reason', type: 'string'), new OA\Property(property: 'new_due_date', type: 'string')], required: ['reason', 'new_due_date']))),
@@ -1725,6 +1817,7 @@ class RouteInventoryEndpoints
         description: 'Deactivate organizations deactivate. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'organization', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'reason', type: 'string')]))),
@@ -1741,6 +1834,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/profile/avatar',
         operationId: 'routeInventory0094',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Upload profile avatar',
         description: 'Upload profile avatar. The response schema below shows the fields returned on success.',
@@ -1763,6 +1857,7 @@ class RouteInventoryEndpoints
         description: 'Duplicate projects clone. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'title', type: 'string'), new OA\Property(property: 'capacity', type: 'integer'), new OA\Property(property: 'start_date', type: 'string'), new OA\Property(property: 'end_date', type: 'string'), new OA\Property(property: 'application_deadline', type: 'string')]))),
@@ -1784,6 +1879,7 @@ class RouteInventoryEndpoints
         description: 'Store milestone projects milestones. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'title', type: 'string'), new OA\Property(property: 'description', type: 'string'), new OA\Property(property: 'required_deliverables', type: 'array', items: new OA\Items(type: 'object', additionalProperties: true)), new OA\Property(property: 'submission_type', type: 'string'), new OA\Property(property: 'due_date', type: 'string'), new OA\Property(property: 'effective_deadline', type: 'string'), new OA\Property(property: 'order_index', type: 'integer')], required: ['title']))),
@@ -1805,6 +1901,7 @@ class RouteInventoryEndpoints
         description: 'Reorder milestones projects milestones reorder. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'milestone_ids', type: 'array', items: new OA\Items(type: 'object', additionalProperties: true))], required: ['milestone_ids']))),
@@ -1826,6 +1923,7 @@ class RouteInventoryEndpoints
         description: 'Create projects self reflection. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'answers', type: 'array', items: new OA\Items(type: 'object', additionalProperties: true)), new OA\Property(property: 'learning_summary', type: 'string')]))),
@@ -1847,6 +1945,7 @@ class RouteInventoryEndpoints
         description: 'Submit projects self reflection submit. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -1867,6 +1966,7 @@ class RouteInventoryEndpoints
         description: 'Start projects start. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         responses: [
@@ -1887,6 +1987,7 @@ class RouteInventoryEndpoints
         description: 'Create projects submissions. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'submission_type', type: 'string'), new OA\Property(property: 'project_milestone_id', type: 'integer'), new OA\Property(property: 'link_url', type: 'string'), new OA\Property(property: 'notes', type: 'string'), new OA\Property(property: 'idempotency_key', type: 'string'), new OA\Property(property: 'file', type: 'string', format: 'binary')], required: ['submission_type']))),
@@ -1908,6 +2009,7 @@ class RouteInventoryEndpoints
         description: 'Create projects team assignments. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'name', type: 'string'), new OA\Property(property: 'members', type: 'array', items: new OA\Items(type: 'object', additionalProperties: true))], required: ['members']))),
@@ -1929,6 +2031,7 @@ class RouteInventoryEndpoints
         description: 'Invite projects team invitations. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'message', type: 'string')]))),
@@ -1950,6 +2053,7 @@ class RouteInventoryEndpoints
         description: 'Transition projects transitions. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'to', type: 'string'), new OA\Property(property: 'reason', type: 'string')], required: ['to']))),
@@ -1971,6 +2075,7 @@ class RouteInventoryEndpoints
         description: 'A rating event requires an integer from 1 to 5 and returns the recorded value in data.rating.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'recommendation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'Idempotency-Key', description: 'Must match idempotency_key in the request body.', in: 'header', required: true, schema: new OA\Schema(type: 'string')),
         ],
@@ -2005,6 +2110,7 @@ class RouteInventoryEndpoints
         description: 'Report recommendations reports. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'recommendation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'version', type: 'string'), new OA\Property(property: 'category', type: 'string'), new OA\Property(property: 'comment', type: 'string'), new OA\Property(property: 'idempotency_key', type: 'string')], required: ['version', 'category', 'idempotency_key']))),
@@ -2026,6 +2132,7 @@ class RouteInventoryEndpoints
         description: 'Start roadmap actions start. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'action', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'learning_resource_id', type: 'integer')], required: ['learning_resource_id']))),
@@ -2042,6 +2149,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/support/requests',
         operationId: 'routeInventory0108',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Support'],
         summary: 'Create support requests',
         description: 'Create support requests. The response schema below shows the fields returned on success.',
@@ -2064,6 +2172,7 @@ class RouteInventoryEndpoints
         description: 'Message support requests messages. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'supportRequest', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'body', type: 'string')], required: ['body']))),
@@ -2085,6 +2194,7 @@ class RouteInventoryEndpoints
         description: 'Store contact talent candidates contact. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'student', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: false, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'type', type: 'string'), new OA\Property(property: 'project_id', type: 'integer')]))),
@@ -2106,6 +2216,7 @@ class RouteInventoryEndpoints
         description: 'Store note talent candidates notes. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'student', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'body', type: 'string')], required: ['body']))),
@@ -2122,6 +2233,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/talent/compare',
         operationId: 'routeInventory0112',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Talent Discovery'],
         summary: 'Compare talent compare',
         description: 'Compare talent compare. The response schema below shows the fields returned on success.',
@@ -2139,6 +2251,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/talent/contact-all',
         operationId: 'routeInventory0113',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Talent Discovery'],
         summary: 'Store contact all talent contact all',
         description: 'Store contact all talent contact all. The response schema below shows the fields returned on success.',
@@ -2161,6 +2274,7 @@ class RouteInventoryEndpoints
         description: 'Respond talent invitations response. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'invitation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'response', type: 'string')], required: ['response']))),
@@ -2177,6 +2291,7 @@ class RouteInventoryEndpoints
     #[OA\Post(
         path: '/v1/talent/lists',
         operationId: 'routeInventory0115',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Talent Discovery'],
         summary: 'Store list talent lists',
         description: 'Store list talent lists. The response schema below shows the fields returned on success.',
@@ -2199,6 +2314,7 @@ class RouteInventoryEndpoints
         description: 'Store list candidate talent lists candidates. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'list', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'student_id', type: 'integer'), new OA\Property(property: 'note', type: 'string')], required: ['student_id']))),
@@ -2220,6 +2336,7 @@ class RouteInventoryEndpoints
         description: 'Respond team invitations response. The response schema below shows the fields returned on success.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'invitation', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'application/json', schema: new OA\Schema(type: 'object', properties: [new OA\Property(property: 'response', type: 'string')], required: ['response']))),
@@ -2236,6 +2353,7 @@ class RouteInventoryEndpoints
     #[OA\Put(
         path: '/v1/learner/professional-record/visibility',
         operationId: 'routeInventory0118',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner'],
         summary: 'Update visibility learner professional record visibility',
         description: 'Update visibility learner professional record visibility. The response schema below shows the fields returned on success.',

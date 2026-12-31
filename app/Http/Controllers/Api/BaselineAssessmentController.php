@@ -216,13 +216,19 @@ class BaselineAssessmentController extends Controller
     {
         $text = $this->questionSelection->snapshotQuestionText($snapshot);
         $options = $this->questionSelection->snapshotOptions($snapshot);
+        $arabic = ArabicCatalog::question($text, $options, bilingual: true);
 
         return [
             'item_id' => $this->questionSelection->snapshotItemId($snapshot),
             'item_type' => $this->questionSelection->snapshotItemType($snapshot),
             'question_text' => $text,
-            'options' => $options,
-            ...ArabicCatalog::question($text, $options),
+            'options' => array_map(fn ($value, $index) => [
+                'value' => $value,
+                'label' => $value,
+                'label_ar' => $arabic['options_ar'][$index] ?? null,
+            ], $options, array_keys($options)),
+            'options_original' => $options,
+            ...$arabic,
             'skill_id' => (int) $snapshot->skill_id,
             'skill_slug' => $snapshot->relationLoaded('skill') ? $snapshot->skill?->slug : null,
             'importance_weight' => (float) $snapshot->importance_weight,

@@ -29,7 +29,7 @@ final class ArabicCatalog
 
     public static function roleFields(string $title, ?string $description): array
     {
-        return array_intersect_key(self::role(compact('title', 'description')), array_flip(['title_ar', 'description_ar']));
+        return array_intersect_key(self::role(compact('title', 'description')), array_flip(['title_ar', 'name_ar', 'description_ar']));
     }
 
     public static function role(array $role): array
@@ -39,6 +39,9 @@ final class ArabicCatalog
             return $role;
         }
 
+        if (isset($role['title_ar'])) {
+            $role['name_ar'] = $role['title_ar'];
+        }
         if (isset($role['title_ar'], $role['description'])) {
             $prefix = ($role['title'] ?? '').' — ';
             $description = $role['description'];
@@ -59,12 +62,15 @@ final class ArabicCatalog
     public static function skill(array $skill): array
     {
         $skill += self::field('name', 'skills', $skill['name'] ?? null);
+        $skill += self::field('name', 'categories', $skill['name'] ?? null);
         $skill += self::field('category', 'categories', $skill['category'] ?? null);
         if (isset($skill['parent'])) {
             $skill['parent'] += self::field('name', 'skills', $skill['parent']['name'] ?? null);
+            $skill['parent'] += self::field('name', 'categories', $skill['parent']['name'] ?? null);
         }
         foreach ($skill['children'] ?? [] as $i => $child) {
             $skill['children'][$i] += self::field('name', 'skills', $child['name'] ?? null);
+            $skill['children'][$i] += self::field('name', 'categories', $child['name'] ?? null);
         }
         foreach ($skill['career_roles'] ?? [] as $i => $role) {
             $skill['career_roles'][$i] = self::role($role);
@@ -74,13 +80,13 @@ final class ArabicCatalog
     }
 
     /** Match immutable snapshot content, not mutable item IDs or answer positions. */
-    public static function question(?string $text, array $options): array
+    public static function question(?string $text, array $options, bool $bilingual = false): array
     {
-        if (! app()->isLocale('ar') || ! $text) {
+        if ((! $bilingual && ! app()->isLocale('ar')) || ! $text) {
             return [];
         }
 
-        $translation = trans('assessment')[$text] ?? null;
+        $translation = Lang::get('assessment', [], 'ar')[$text] ?? null;
         if (! $translation || count(array_unique($options, SORT_REGULAR)) !== count($options)) {
             return [];
         }

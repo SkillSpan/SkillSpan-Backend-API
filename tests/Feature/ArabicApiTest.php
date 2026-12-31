@@ -3,12 +3,16 @@
 namespace Tests\Feature;
 
 use App\Http\Resources\RecommendationResource;
+use App\Http\Resources\SupportMessageResource;
 use App\Models\CareerRole;
 use App\Models\Recommendation;
 use App\Models\Role;
+use App\Models\Skill;
 use App\Models\Specialization;
+use App\Models\SupportMessage;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Support\SupportRequestService;
 use App\Support\ArabicCatalog;
 use App\Support\ArabicMatching;
 use App\Support\ArabicNotification;
@@ -37,6 +41,43 @@ class ArabicApiTest extends TestCase
         $this->getJson($path, ['Accept-Language' => 'ar', 'If-None-Match' => $ar->headers->get('ETag')])->assertStatus(304);
         $this->getJson($path, ['Accept-Language' => 'ar;q=0,en'])->assertJsonMissingPath('data.0.name_ar');
         $this->assertSame('en', app()->getLocale());
+    }
+
+    public function test_support_notice_is_localized_only_for_system_messages(): void
+    {
+        app()->setLocale('ar');
+        $record = new SupportMessage([
+            'body' => SupportRequestService::HANDOFF_NOTICE,
+            'message_type' => SupportMessage::TYPE_SYSTEM,
+        ]);
+        $ar = (new SupportMessageResource($record))->resolve();
+        $this->assertSame('جارٍ تحويلك إلى الدعم الفني. سيردّ عليك أحد المرشدين هنا قريباً.', $ar['body']);
+        $this->assertSame($record->body, $ar['body_original']);
+        app()->setLocale('en');
+        $this->assertSame($record->body, (new SupportMessageResource($record))->resolve()['body']);
+        app()->setLocale('ar');
+        $record->message_type = SupportMessage::TYPE_TEXT;
+        $human = (new SupportMessageResource($record))->resolve();
+        $this->assertSame($record->body, $human['body']);
+        $this->assertArrayNotHasKey('body_ar', $human);
+    }
+
+    public function test_typed_recommendation_empty_state_is_arabic_and_catalog_fields_are_available(): void
+    {
+        config(['services.data_science.recommendations_enabled' => false]);
+        $user = User::forceCreate(['name' => 'Learner', 'email' => 'empty-ar@example.org', 'password' => 'password123', 'status' => 'active', 'email_verified_at' => now()]);
+        $user->roles()->attach(Role::create(['name' => 'Learner', 'slug' => 'learner', 'description' => ''])->id);
+        Sanctum::actingAs($user);
+        $this->getJson('/api/v1/recommendations?type=project', ['Accept-Language' => 'ar'])
+            ->assertOk()->assertJsonPath('limiting_reasons.0', 'لا توجد توصيات مؤهلة متاحة ضمن هذه الفئة.')
+            ->assertJsonPath('next_actions.0', 'راجع خطة مسارك المهني واستكمل أدلة مهاراتك.')
+            ->assertJsonPath('next_actions_ar.0', 'راجع خطة مسارك المهني واستكمل أدلة مهاراتك.');
+        $this->getJson('/api/v1/recommendations?type=project', ['Accept-Language' => 'en'])
+            ->assertOk()->assertJsonPath('next_actions.0', 'Review your career roadmap and complete skill evidence.');
+        $skill = Skill::forceCreate(['name' => 'Algorithms', 'slug' => 'algorithms', 'category' => 'Programming', 'status' => 'active']);
+        $this->getJson('/api/v1/skills/taxonomy', ['Accept-Language' => 'ar'])
+            ->assertOk()->assertJsonPath('data.0.name_ar', 'الخوارزميات')
+            ->assertJsonPath('data.0.category_ar', 'البرمجة');
     }
 
     public function test_unknown_names_are_not_translated_by_guessing(): void
@@ -70,7 +111,7 @@ class ArabicApiTest extends TestCase
         $path = '/api/v1/career-roles?search='.urlencode('مهندس برمجيات');
         $this->getJson($path, ['Accept-Language' => ''])->assertOk()->assertHeader('Content-Language', 'ar')
             ->assertJsonPath('data.total', 1)->assertJsonPath('data.data.0.title', 'Software Engineer')
-            ->assertJsonPath('data.data.0.title_ar', 'مهندس برمجيات');
+            ->assertJsonPath('data.data.0.title_ar', 'مهندس برمجيات')->assertJsonPath('data.data.0.name_ar', 'مهندس برمجيات');
         $this->getJson($path, ['Accept-Language' => 'en-US'])->assertOk()->assertJsonMissingPath('data.data.0.title_ar');
     }
 
@@ -133,6 +174,7 @@ class ArabicApiTest extends TestCase
         $skill = ArabicCatalog::skill(['name' => 'Algorithms', 'category' => 'Programming', 'children' => [['name' => 'Data Structures']]]);
         $this->assertSame('الخوارزميات', $skill['name_ar']);
         $this->assertSame('البرمجة', $skill['category_ar']);
+        $this->assertSame('البرمجة', ArabicCatalog::skill(['name' => 'Programming'])['name_ar']);
         $this->assertSame('هياكل البيانات', $skill['children'][0]['name_ar']);
         $this->assertSame('Algorithms', $skill['name']);
         $this->assertSame('تحليل البيانات', ArabicCatalog::coverage(['skills' => [['skill_name' => 'Data Analysis']]])['skills'][0]['skill_name_ar']);

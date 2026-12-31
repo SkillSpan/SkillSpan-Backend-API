@@ -245,6 +245,36 @@ class BaselineAssessmentTest extends TestCase
             ->assertJsonPath('code', 'CAREER_ROLE_NO_SKILLS');
     }
 
+    public function test_bilingual_option_objects_keep_values_stable_across_resume_and_submission(): void
+    {
+        [$user] = $this->createLearner();
+        Sanctum::actingAs($user);
+        $role = $this->careerRole('Data Analyst', 'approved', ['sql']);
+        $skill = Skill::firstOrCreate(['slug' => 'sql'], ['name' => 'SQL', 'status' => 'active']);
+        $options = ['Configuring firewalls', 'Compressing images', 'Managing database indexes', 'Tracking changes to source code over time'];
+        $this->item('sql-001', $skill->id, 'single_choice', $options, 'What is Git used for?');
+        $created = $this->postJson('/api/v1/baseline-assessments', ['career_role_id' => $role->id], ['Accept-Language' => 'ar'])
+            ->assertCreated()->assertJsonPath('data.questions.0.question_text_ar', 'فيم يُستخدم Git؟');
+        $question = $created->json('data.questions.0');
+        $this->assertSame($options, array_column($question['options'], 'value'));
+        $this->assertSame($options, array_column($question['options'], 'label'));
+        $this->assertSame($question['options_ar'], array_column($question['options'], 'label_ar'));
+        $id = $created->json('data.id');
+        $this->patchJson("/api/v1/baseline-assessments/{$id}", ['progress' => ['current_question' => 1]], ['Accept-Language' => 'ar'])->assertOk();
+        $english = $this->getJson("/api/v1/baseline-assessments/{$id}", ['Accept-Language' => 'en'])->assertOk();
+        $this->assertSame($question['options'], $english->json('data.questions.0.options'));
+        Http::fake(['*/api/v1/baseline' => Http::response([
+            'algorithm_version' => 'baseline-v1.0',
+            'skills' => [['slug' => $skill->slug, 'level' => 3.0, 'confidence' => 0.8]],
+        ], 200)]);
+        $this->postJson("/api/v1/baseline-assessments/{$id}/submit", ['responses' => [
+            ['question_id' => 'sql-001', 'answer' => $question['options'][0]['value']],
+        ]], ['Accept-Language' => 'ar'])->assertOk();
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/api/v1/baseline')
+            && $request['questions'][0]['options'] === $options
+            && $request['responses'][0]['answer'] === $options[0]);
+    }
+
     public function test_snapshot_freezes_question_content_not_just_mapping(): void
     {
         [$user] = $this->createLearner();
@@ -260,7 +290,7 @@ class BaselineAssessmentTest extends TestCase
         $assessmentId = $created->json('data.id');
 
         $this->assertSame('Original prompt?', $created->json('data.questions.0.question_text'));
-        $this->assertSame(['A', 'B', 'C', 'D'], $created->json('data.questions.0.options'));
+        $this->assertSame(['A', 'B', 'C', 'D'], array_column($created->json('data.questions.0.options'), 'value'));
 
         BaselineAssessmentItem::where('assessment_version', 'v1.0')
             ->where('item_id', 'sql-001')
@@ -278,7 +308,7 @@ class BaselineAssessmentTest extends TestCase
 
         $this->assertSame('sql-001', $question['item_id']);
         $this->assertSame('Original prompt?', $question['question_text']);
-        $this->assertSame(['A', 'B', 'C', 'D'], $question['options']);
+        $this->assertSame(['A', 'B', 'C', 'D'], array_column($question['options'], 'value'));
         $this->assertSame('single_choice', $question['item_type']);
     }
 

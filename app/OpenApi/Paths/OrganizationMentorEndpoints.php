@@ -9,6 +9,7 @@ class OrganizationMentorEndpoints
     #[OA\Get(
         path: '/v1/organization/profile',
         operationId: 'organizationProfile',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Organization'],
         summary: "Get the authenticated organization admin's profile",
         description: 'Returns the profile of the organization the caller actively administers. The '
@@ -60,6 +61,7 @@ class OrganizationMentorEndpoints
     #[OA\Get(
         path: '/v1/mentor/students',
         operationId: 'mentorStudents',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Mentor'],
         summary: 'List students the mentor is permitted to see',
         description: 'Returns every student profile the mentor is allowed to view. Visibility rules '
@@ -115,6 +117,7 @@ class OrganizationMentorEndpoints
             .'profile. Protected by auth:sanctum + account.active + mentor.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'student',
                 in: 'path',
@@ -160,6 +163,7 @@ class OrganizationMentorEndpoints
     #[OA\Post(
         path: '/v1/mentor/connections',
         operationId: 'mentorConnect',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Mentor'],
         summary: 'Create a mentor-student connection',
         description: 'Creates a connection between the authenticated mentor and a student, optionally '
@@ -207,6 +211,7 @@ class OrganizationMentorEndpoints
     #[OA\Get(
         path: '/v1/mentor/connections',
         operationId: 'mentorConnections',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Mentor'],
         summary: "List the mentor's connections",
         description: 'Returns the authenticated mentor\'s connections, newest first, paginated at 20 per '
@@ -256,6 +261,7 @@ class OrganizationMentorEndpoints
             .'id does not exist. Protected by auth:sanctum + account.active + mentor.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'connection',
                 in: 'path',

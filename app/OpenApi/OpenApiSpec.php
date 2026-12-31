@@ -9,7 +9,12 @@ use OpenApi\Attributes as OA;
     title: 'SkillSpan API',
     description: 'SkillSpan Backend API — learner profiles, skills, evidence, readiness, '
         .'intelligence decisions, career roles, projects, mentoring and administration. '
-        .'All routes below are the ones actually registered in routes/api.php.',
+        .'All routes below are the ones actually registered in routes/api.php. '
+        .'Send Accept-Language: ar or en. Arabic catalog labels use name_ar, title_ar and description_ar where available. '
+        .'Projects and resources may include stored translations. Notifications expose title_ar and body_ar for known templates. '
+        .'Typed recommendation cards expose reason_ar (an array) and limiting_factors_ar. Empty typed lists include limiting_reasons_ar and next_actions_ar. '
+        .'Assessment options are objects {value,label,label_ar} in both locales. Submit value unchanged, never label_ar. '
+        .'Original labels and IDs stay stable. Unknown catalog names and human-authored text may have no translation.',
 )]
 #[OA\Server(
     url: '/api',
@@ -53,4 +58,15 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(name: 'Notifications', description: 'In-app notification feed and delivery preferences.')]
 #[OA\Tag(name: 'Setup', description: 'Bootstrap endpoints for creating the first admin/mentor accounts.')]
 #[OA\Tag(name: 'Internal', description: 'Server-to-server endpoints called by the Data Science service.')]
-class OpenApiSpec {}
+class OpenApiSpec
+{
+    #[OA\Parameter(
+        parameter: 'AcceptLanguage',
+        name: 'Accept-Language',
+        in: 'header',
+        required: false,
+        description: 'Display language. Supports ar and en, regional tags and quality weights. Responses send Content-Language and Vary: Accept-Language. Public endpoints default to en. Authenticated endpoints without the header may use the user locale. Original IDs and assessment answer values never change.',
+        schema: new OA\Schema(type: 'string', example: 'ar'),
+    )]
+    public function acceptLanguage(): void {}
+}

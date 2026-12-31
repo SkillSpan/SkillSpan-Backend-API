@@ -17,6 +17,7 @@ class AdminEndpoints
             .'paginated. Protected by auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'status',
                 in: 'query',
@@ -114,6 +115,7 @@ class AdminEndpoints
             .'account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'organization',
                 in: 'path',
@@ -199,6 +201,7 @@ class AdminEndpoints
             .'no longer present on the configured disk. Protected by auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'organization',
                 in: 'path',
@@ -244,6 +247,7 @@ class AdminEndpoints
             .'auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'organization',
                 in: 'path',
@@ -319,6 +323,7 @@ class AdminEndpoints
             .'auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'organization',
                 in: 'path',
@@ -388,6 +393,7 @@ class AdminEndpoints
             .'Protected by auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'q',
                 in: 'query',
@@ -548,6 +554,7 @@ class AdminEndpoints
             .'account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',
@@ -615,6 +622,7 @@ class AdminEndpoints
     #[OA\Post(
         path: '/v1/admin/projects',
         operationId: 'adminProjectsStore',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Admin'],
         summary: 'Create a project from the admin panel (starts as a draft)',
         description: 'Creates a project using the same form request and lifecycle service as the owner API, so '
@@ -754,6 +762,7 @@ class AdminEndpoints
             .'enforced by ProjectLifecycleService. Protected by auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',
@@ -896,6 +905,7 @@ class AdminEndpoints
             .'than silently re-cancelled. Protected by auth:sanctum + account.active + admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'project',
                 in: 'path',

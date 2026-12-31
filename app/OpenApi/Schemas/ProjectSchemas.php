@@ -11,6 +11,9 @@ use OpenApi\Attributes as OA;
         .'`eligibility` / `capacity_state` are attached by the controller only on the details endpoint.',
     type: 'object',
     properties: [
+        new OA\Property(property: 'title_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
+        new OA\Property(property: 'description_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
+        new OA\Property(property: 'objectives_ar', type: 'string', nullable: true, description: 'Optional Arabic display translation. Preserve the original value.'),
         new OA\Property(property: 'id', type: 'integer', example: 55),
         new OA\Property(property: 'title', type: 'string', example: 'E-commerce API Modernisation'),
         new OA\Property(property: 'description', type: 'string', nullable: true),

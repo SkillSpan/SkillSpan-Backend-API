@@ -20,6 +20,7 @@ class ConversationEndpoints
             .'Protected by auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'connection',
                 in: 'path',
@@ -49,6 +50,7 @@ class ConversationEndpoints
     #[OA\Get(
         path: '/v1/conversations',
         operationId: 'conversationsIndex',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Conversations'],
         summary: "List the authenticated user's conversations",
         description: 'Returns the active conversations the authenticated user participates in, either as '
@@ -98,6 +100,7 @@ class ConversationEndpoints
             .'+ account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'conversation',
                 in: 'path',
@@ -135,6 +138,7 @@ class ConversationEndpoints
             .'Protected by auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'conversation',
                 in: 'path',
@@ -173,6 +177,7 @@ class ConversationEndpoints
             .'auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'conversation',
                 in: 'path',
@@ -219,6 +224,7 @@ class ConversationEndpoints
             .'participant (403). Protected by auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'conversation',
                 in: 'path',
@@ -270,6 +276,7 @@ class ConversationEndpoints
             .'participant (403). Protected by auth:sanctum + account.active. No request body is required.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'conversation',
                 in: 'path',
@@ -314,6 +321,7 @@ class ConversationEndpoints
             .'participant (403). Protected by auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'conversation',
                 in: 'path',
@@ -365,6 +373,7 @@ class ConversationEndpoints
             .'auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'conversation',
                 in: 'path',
@@ -412,6 +421,7 @@ class ConversationEndpoints
             .'account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'conversation',
                 in: 'path',

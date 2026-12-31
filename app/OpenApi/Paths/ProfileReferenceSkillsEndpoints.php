@@ -9,6 +9,7 @@ class ProfileReferenceSkillsEndpoints
     #[OA\Post(
         path: '/v1/profile',
         operationId: 'profileStore',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Create or save the authenticated learner profile (upsert)',
         description: 'Saves the learner\'s student profile (SRS PROF-01 / UC-02). A StudentProfile row is '
@@ -77,6 +78,7 @@ class ProfileReferenceSkillsEndpoints
     #[OA\Get(
         path: '/v1/profile',
         operationId: 'profileShow',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Retrieve the authenticated learner profile',
         description: 'Returns the learner\'s own StudentProfile. Returns 404 when no profile row exists for the '
@@ -113,6 +115,7 @@ class ProfileReferenceSkillsEndpoints
     #[OA\Put(
         path: '/v1/profile',
         operationId: 'profileUpdate',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Learner Profile'],
         summary: 'Update the authenticated learner profile',
         description: 'Partially updates the learner\'s profile. Every field uses \'sometimes\', so a field that '
@@ -179,6 +182,7 @@ class ProfileReferenceSkillsEndpoints
     #[OA\Get(
         path: '/v1/reference/universities',
         operationId: 'referenceUniversities',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Reference Data'],
         summary: 'List active universities',
         description: 'Public reference data used to populate onboarding dropdowns (no authentication required). '
@@ -212,6 +216,7 @@ class ProfileReferenceSkillsEndpoints
     #[OA\Get(
         path: '/v1/reference/specializations',
         operationId: 'referenceSpecializations',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Reference Data'],
         summary: 'List active specializations',
         description: 'Public reference data used to populate onboarding dropdowns (no authentication required). '
@@ -245,6 +250,7 @@ class ProfileReferenceSkillsEndpoints
     #[OA\Get(
         path: '/v1/reference/countries',
         operationId: 'referenceCountries',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Reference Data'],
         summary: 'List countries',
         description: 'Public reference data backing the onboarding country dropdown (no authentication required). '
@@ -287,6 +293,7 @@ class ProfileReferenceSkillsEndpoints
             .'universities belonging to the given country, ordered by name, exposing id and name. The {country} '
             .'segment is resolved by route-model binding; an unknown id yields a 404.',
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'country',
                 in: 'path',
@@ -325,6 +332,7 @@ class ProfileReferenceSkillsEndpoints
     #[OA\Get(
         path: '/v1/skills/taxonomy',
         operationId: 'skillsTaxonomy',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Skills'],
         summary: 'Retrieve the skills taxonomy',
         description: 'Returns all active skills with their taxonomy information (aliases, parent, children and '
@@ -361,6 +369,7 @@ class ProfileReferenceSkillsEndpoints
             .'linked to that career role. Protected by auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'learner_id',
                 in: 'query',
@@ -400,6 +409,7 @@ class ProfileReferenceSkillsEndpoints
     #[OA\Post(
         path: '/v1/skills/matrix',
         operationId: 'skillsMatrixStore',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Skills'],
         summary: 'Assign or update a learner skill',
         description: 'Creates or updates a learner skill row (matched on learner_id + skill_id). A non-admin '
@@ -468,6 +478,7 @@ class ProfileReferenceSkillsEndpoints
             .'and cannot be set by the client. Protected by auth:sanctum + account.active.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'id',
                 in: 'path',
@@ -528,6 +539,7 @@ class ProfileReferenceSkillsEndpoints
             .'+ role:learner.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'skill',
                 in: 'path',

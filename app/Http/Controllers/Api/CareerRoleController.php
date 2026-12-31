@@ -90,6 +90,7 @@ class CareerRoleController extends Controller
             'data' => [
                 'id' => $careerRole->id,
                 'title' => $careerRole->title,
+                'description' => $careerRole->description,
                 ...ArabicCatalog::roleFields($careerRole->title, $careerRole->description),
                 'version' => $careerRole->version,
                 'effective_date' => $careerRole->effective_date,

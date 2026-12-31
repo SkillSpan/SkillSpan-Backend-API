@@ -16,6 +16,7 @@ class NotificationSetupInternalEndpoints
             .'another user\'s feed. Requires an active account.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'category', in: 'query', required: false, description: 'Filter by notification category.', schema: new OA\Schema(type: 'string', maxLength: 100, example: 'application')),
             new OA\Parameter(name: 'unread_only', in: 'query', required: false, description: 'When truthy, only unread notifications are returned.', schema: new OA\Schema(type: 'boolean', example: true)),
             new OA\Parameter(name: 'page', in: 'query', required: false, description: 'Page number.', schema: new OA\Schema(type: 'integer', minimum: 1, example: 1)),
@@ -58,6 +59,7 @@ class NotificationSetupInternalEndpoints
             .'category. Requires an active account.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'category', in: 'query', required: false, description: 'Count unread notifications in this category only.', schema: new OA\Schema(type: 'string', maxLength: 100, example: 'application')),
         ],
         responses: [
@@ -85,6 +87,7 @@ class NotificationSetupInternalEndpoints
     #[OA\Post(
         path: '/v1/notifications/read-all',
         operationId: 'notificationsMarkAllAsRead',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Notifications'],
         summary: 'Mark all of the caller\'s notifications as read',
         description: 'Marks every unread notification belonging to the authenticated user as read, '
@@ -124,6 +127,7 @@ class NotificationSetupInternalEndpoints
     #[OA\Get(
         path: '/v1/notifications/preferences',
         operationId: 'notificationsPreferences',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Notifications'],
         summary: 'List the caller\'s explicit notification preferences',
         description: 'Returns the explicit preference rows for the authenticated user (rows only, not '
@@ -162,6 +166,7 @@ class NotificationSetupInternalEndpoints
     #[OA\Put(
         path: '/v1/notifications/preferences',
         operationId: 'notificationsUpdatePreference',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Notifications'],
         summary: 'Upsert a single notification preference',
         description: 'Creates or updates the preference row for the given category/channel pair. '
@@ -216,6 +221,7 @@ class NotificationSetupInternalEndpoints
             .'else returns the same 404. Requires an active account.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'notification', in: 'path', required: true, description: 'Notification id.', schema: new OA\Schema(type: 'integer', example: 42)),
         ],
         responses: [
@@ -255,6 +261,7 @@ class NotificationSetupInternalEndpoints
             .'email-verified, granted the `admin` role, and a bearer token is returned. Throttled to '
             .'5 requests per minute.',
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'X-Internal-Secret', in: 'header', required: true, description: 'Shared ADMIN_SETUP_SECRET value.', schema: new OA\Schema(type: 'string', example: 'your-admin-setup-secret')),
         ],
         requestBody: new OA\RequestBody(
@@ -330,6 +337,7 @@ class NotificationSetupInternalEndpoints
             .'an existing password is left unchanged, while a newly created account gets a generated '
             .'password echoed back once. Throttled to 10 requests per minute.',
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'X-Internal-Secret', in: 'header', required: true, description: 'Shared MENTOR_SETUP_SECRET value.', schema: new OA\Schema(type: 'string', example: 'your-mentor-setup-secret')),
         ],
         requestBody: new OA\RequestBody(
@@ -409,6 +417,7 @@ class NotificationSetupInternalEndpoints
             .'with its skill mapping and correct answer. Authenticated with the shared-secret header '
             .'`X-Internal-Secret` (NOT Sanctum). Throttled to 60 requests per minute.',
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'X-Internal-Secret', in: 'header', required: true, description: 'Shared internal secret. Compared in constant time.', schema: new OA\Schema(type: 'string', example: 'your-internal-secret')),
             new OA\Parameter(name: 'version', in: 'query', required: true, description: 'Assessment version to fetch.', schema: new OA\Schema(type: 'string', example: 'v1.0')),
         ],

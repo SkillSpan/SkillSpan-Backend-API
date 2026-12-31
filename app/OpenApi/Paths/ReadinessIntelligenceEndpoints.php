@@ -9,6 +9,7 @@ class ReadinessIntelligenceEndpoints
     #[OA\Post(
         path: '/v1/readiness/calculate',
         operationId: 'readinessCalculate',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Readiness'],
         summary: 'Calculate career readiness for the authenticated learner',
         description: 'Runs the composite readiness algorithm (skill match, practical experience, '
@@ -52,6 +53,7 @@ class ReadinessIntelligenceEndpoints
             .'readiness result yet. Requires the `learner` role.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'career_role_id',
                 in: 'query',
@@ -82,6 +84,7 @@ class ReadinessIntelligenceEndpoints
     #[OA\Post(
         path: '/v1/skill-match',
         operationId: 'skillMatchStore',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Readiness'],
         summary: 'Run the deterministic skill-match algorithm',
         description: 'Scores a caller-supplied skill set against a career role using the `skill-match-v1` '
@@ -187,6 +190,7 @@ class ReadinessIntelligenceEndpoints
     #[OA\Post(
         path: '/v1/intelligence/calculate',
         operationId: 'intelligenceCalculate',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Intelligence'],
         summary: 'Run the combined intelligence decision',
         description: 'Produces one atomic decision combining skill gaps, readiness and a roadmap for the '
@@ -231,6 +235,7 @@ class ReadinessIntelligenceEndpoints
             .'the `learner` role.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'career_role_id',
                 in: 'query',
@@ -260,6 +265,7 @@ class ReadinessIntelligenceEndpoints
     #[OA\Post(
         path: '/v1/baseline-assessments',
         operationId: 'baselineStart',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Baseline Assessment'],
         summary: 'Start a baseline assessment',
         description: 'Creates a new baseline assessment for the learner\'s own student profile against an '
@@ -319,6 +325,7 @@ class ReadinessIntelligenceEndpoints
             .'role.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'assessment',
                 in: 'path',
@@ -355,6 +362,7 @@ class ReadinessIntelligenceEndpoints
             .'assessments without completing it. Both fields are optional. Requires the `learner` role.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'assessment',
                 in: 'path',
@@ -403,6 +411,7 @@ class ReadinessIntelligenceEndpoints
             .'`question_id` and an `answer`. Requires the `learner` role.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'assessment',
                 in: 'path',
@@ -457,6 +466,7 @@ class ReadinessIntelligenceEndpoints
     #[OA\Post(
         path: '/v1/assistant/ask',
         operationId: 'assistantAsk',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Assistant'],
         summary: 'Ask the intelligent assistant about the learner\'s own stored decisions',
         description: 'Sends a scoped question about the learner\'s own readiness, skill gaps, roadmap, next '
@@ -540,6 +550,7 @@ class ReadinessIntelligenceEndpoints
             .'`learner` role.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'interaction',
                 in: 'path',

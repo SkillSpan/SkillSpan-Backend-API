@@ -2,7 +2,7 @@
     "openapi": "3.0.0",
     "info": {
         "title": "SkillSpan API",
-        "description": "SkillSpan Backend API — learner profiles, skills, evidence, readiness, intelligence decisions, career roles, projects, mentoring and administration. All routes below are the ones actually registered in routes/api.php.",
+        "description": "SkillSpan Backend API — learner profiles, skills, evidence, readiness, intelligence decisions, career roles, projects, mentoring and administration. All routes below are the ones actually registered in routes/api.php. Send Accept-Language: ar or en. Arabic catalog labels use name_ar, title_ar and description_ar where available. Projects and resources may include stored translations. Notifications expose title_ar and body_ar for known templates. Typed recommendation cards expose reason_ar (an array) and limiting_factors_ar. Empty typed lists include limiting_reasons_ar and next_actions_ar. Assessment options are objects {value,label,label_ar} in both locales. Submit value unchanged, never label_ar. Original labels and IDs stay stable. Unknown catalog names and human-authored text may have no translation.",
         "version": "1.0.0"
     },
     "servers": [
@@ -21,6 +21,9 @@
                 "description": "Returns organization (company / university / training partner) registration requests, newest first, with the reviewing administrator eager-loaded as `verifier`. Optionally filtered by verification status; any other status value is ignored rather than rejected. Server-side paginated. Protected by auth:sanctum + account.active + admin.",
                 "operationId": "adminOrganizationsIndex",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "status",
                         "in": "query",
@@ -263,6 +266,9 @@
                 "operationId": "adminOrganizationsShow",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "organization",
                         "in": "path",
                         "description": "Organization id.",
@@ -483,6 +489,9 @@
                 "operationId": "adminOrganizationsProofFile",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "organization",
                         "in": "path",
                         "description": "Organization id.",
@@ -565,6 +574,9 @@
                 "description": "Marks the organization `verified`, records the reviewing administrator, marks the proof document `approved`, writes an audit event and notifies the organization's administrators by email. Only a `pending` organization can be approved; an already-reviewed one returns 422. An organization with no proof document cannot be approved. Takes no request body. Protected by auth:sanctum + account.active + admin.",
                 "operationId": "adminOrganizationsApprove",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "organization",
                         "in": "path",
@@ -723,6 +735,9 @@
                 "operationId": "adminOrganizationsReject",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "organization",
                         "in": "path",
                         "description": "Organization id.",
@@ -859,6 +874,9 @@
                 "description": "Returns every project in the system, newest first, with the relations the admin screen renders, plus counts for the summary cards and an echo of the applied filters. Search `q` matches title, domain or role (case-insensitive) and accepts a numeric id. Unknown filter values are ignored. Server-side paginated (`per_page` is clamped to 1–100, default 15). Each project also carries the admin-only `is_editable`, `project_roles` and `eligibility_constraints` fields. Protected by auth:sanctum + account.active + admin.",
                 "operationId": "adminProjectsIndex",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "q",
                         "in": "query",
@@ -1176,6 +1194,11 @@
                 "summary": "Create a project from the admin panel (starts as a draft)",
                 "description": "Creates a project using the same form request and lifecycle service as the owner API, so validation rules and the \"starts as draft\" rule do not fork. The project always starts as `draft`. `organization_id` and `owner_id` are only honoured when a platform administrator creates a company_sponsored project on behalf of a company; otherwise they are ignored. Date ordering (end >= start, deadline <= start) is validated by the service against the final state. Protected by auth:sanctum + account.active + admin.",
                 "operationId": "adminProjectsStore",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1519,6 +1542,9 @@
                 "operationId": "adminProjectsShow",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "description": "Project id.",
@@ -1673,6 +1699,9 @@
                 "description": "Partially updates a project. Every top-level field is optional, so an omitted field is left untouched; supplying a child set (required_skills, roles, eligibility_constraints) replaces it wholesale. Only a project in `draft` or `changes_requested` may be edited; an approved or open project is refused with PROJECT_NOT_EDITABLE. Authorization (owner or platform administrator) is enforced by ProjectLifecycleService. Protected by auth:sanctum + account.active + admin.",
                 "operationId": "adminProjectsUpdate",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -2032,6 +2061,9 @@
                 "operationId": "adminProjectsCancel",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "description": "Project id.",
@@ -2194,6 +2226,11 @@
                 "summary": "Register an individual learner account",
                 "description": "Creates an individual (learner) account, stores the terms/privacy acceptance timestamps and sends an email verification code (OTP). The account stays inactive until it is verified. Throttled to 10 requests per minute.",
                 "operationId": "authRegister",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2366,6 +2403,11 @@
                 "summary": "Register an organization account",
                 "description": "Creates a company / university / training-partner account. A proof document (`proof_file`) is mandatory and is reviewed by an administrator before the account is activated. This flow deliberately does NOT use an email OTP. Throttled to 10 requests per minute.",
                 "operationId": "authRegisterOrganization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2554,6 +2596,11 @@
                 "summary": "Verify the email OTP and activate the account",
                 "description": "Validates the 6-digit code sent by email. Unknown emails and wrong codes return the same \"invalid or expired\" outcome so the endpoint cannot be used to enumerate accounts.",
                 "operationId": "authVerify",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2632,6 +2679,11 @@
                 "summary": "Resend the email verification code",
                 "description": "Always returns the same neutral response regardless of whether the email exists, to avoid leaking registered addresses. Rate limited to one resend per interval.",
                 "operationId": "authResendOtp",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2703,6 +2755,11 @@
                 "summary": "Log in (individual accounts)",
                 "description": "Authenticates an account and sets an HttpOnly session cookie. The JSON body exposes a Bearer token only when AUTH_COOKIE_EXPOSE_TOKEN is enabled. Requires JSON from a trusted browser origin. After 5 failed attempts the caller is locked out for 5 minutes (HTTP 429 with Retry-After). Throttled to 20 requests per minute.",
                 "operationId": "authLogin",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2815,6 +2872,11 @@
                 "summary": "Log in or register with Google",
                 "description": "Verifies a Google ID token server-side, then logs in or creates an individual learner account and sets an HttpOnly session cookie. Consent flags are only enforced on the account-creation path.",
                 "operationId": "authLoginGoogle",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2931,6 +2993,11 @@
                 "summary": "Log in (organization administrator accounts)",
                 "description": "Organization-scoped login that sets an HttpOnly session cookie. Rejects individual accounts, and blocks accounts whose organization is still pending or rejected. Throttled to 20 requests per minute.",
                 "operationId": "authLoginOrganization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3053,6 +3120,11 @@
                 "summary": "Request a password reset code",
                 "description": "Sends a password reset code when the account exists; the response is always the same neutral shape. Rate limited per account.",
                 "operationId": "authForgotPassword",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3124,6 +3196,11 @@
                 "summary": "Resend the password reset code",
                 "description": "Re-sends the reset code while respecting the resend interval. Always neutral.",
                 "operationId": "authResendPasswordReset",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3195,6 +3272,11 @@
                 "summary": "Verify the password reset code (without consuming it)",
                 "description": "Checks that the reset code is valid so the frontend can move to the \"set new password\" screen. The code is not consumed here; consumption happens in `/auth/reset-password`.",
                 "operationId": "authVerifyPasswordReset",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3264,6 +3346,11 @@
                 "summary": "Reset the password using the emailed code",
                 "description": "Validates the reset code and updates the account password.",
                 "operationId": "authResetPassword",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3355,6 +3442,11 @@
                 "summary": "Log out of the current device",
                 "description": "Revokes only the Sanctum token used for this request and marks the matching auth session revoked. Requires authentication.",
                 "operationId": "authLogout",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Logged out.",
@@ -3414,6 +3506,11 @@
                 "summary": "Log out of all devices",
                 "description": "Revokes every Sanctum token belonging to the user, including the one used for this request, and records the revocation on every active auth session.",
                 "operationId": "authLogoutAll",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Logged out everywhere.",
@@ -3474,6 +3571,9 @@
                 "description": "Creates the conversation that belongs to a mentor-student connection. Idempotent: if an active conversation already exists for the connection it is returned unchanged instead of creating a second one, so the endpoint is safe to call repeatedly. The caller must be one of the two participants of the connection, otherwise 403. The connection must still be `pending` or `active`; a disconnected connection returns 422. No request body is accepted — the conversation is derived entirely from the connection. Protected by auth:sanctum + account.active.",
                 "operationId": "conversationsStore",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "connection",
                         "in": "path",
@@ -3560,6 +3660,11 @@
                 "summary": "List the authenticated user's conversations",
                 "description": "Returns the active conversations the authenticated user participates in, either as mentor or as student, most recently active first (`last_message_at` descending). Each conversation includes its connection and the two participants. Results are paginated using the configured page size. Protected by auth:sanctum + account.active.",
                 "operationId": "conversationsIndex",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Conversations retrieved.",
@@ -3649,6 +3754,9 @@
                 "operationId": "conversationsShow",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "conversation",
                         "in": "path",
                         "description": "Id of the conversation.",
@@ -3723,6 +3831,9 @@
                 "description": "Hides the conversation for the calling user only. It is **not** a delete: the thread, its messages and the audit records stay intact for the other participant, and the conversation reappears in the caller's list as soon as a new message arrives. Hiding twice is idempotent. The caller must be one of the two participants, otherwise 403 (`UNAUTHORIZED_CONVERSATION`). Protected by auth:sanctum + account.active.",
                 "operationId": "conversationsHide",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "conversation",
                         "in": "path",
@@ -3805,6 +3916,9 @@
                 "description": "Returns the conversation messages, newest first, paginated. The caller must be a participant (403). Protected by auth:sanctum + account.active.",
                 "operationId": "conversationsMessages",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "conversation",
                         "in": "path",
@@ -3912,6 +4026,9 @@
                 "description": "Posts a human message into a conversation and notifies the other participant (honouring their notification preferences). The caller must be a participant (403) and the conversation must still be active (422). The body is validated against the configured `communication.message_max_length` and is also re-checked in the service. Protected by auth:sanctum + account.active.",
                 "operationId": "conversationsSendMessage",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "conversation",
                         "in": "path",
@@ -4040,6 +4157,9 @@
                 "operationId": "conversationsMarkAsRead",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "conversation",
                         "in": "path",
                         "description": "Id of the conversation.",
@@ -4130,6 +4250,9 @@
                 "description": "Returns a lightweight status summary: the conversation state, the number of messages from the other participant that the caller has not read yet, the last message timestamp and a short preview, and when the conversation retention window expires. The caller must be a participant (403). Protected by auth:sanctum + account.active.",
                 "operationId": "conversationsStatus",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "conversation",
                         "in": "path",
@@ -4247,6 +4370,9 @@
                 "operationId": "chatbotMessages",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "conversation",
                         "in": "path",
                         "description": "Id of the conversation.",
@@ -4353,6 +4479,9 @@
                 "description": "Posts an automated message into a conversation. The message is always stored with `message_type` = `chatbot` — the client cannot override it — and the metadata is merged with `source` so automated traffic stays separable from human messages in both the API and the audit trail. The other participant is notified (honouring their preferences). The caller must be a participant (403) and the conversation must still be active (422). Protected by auth:sanctum + account.active.",
                 "operationId": "chatbotSend",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "conversation",
                         "in": "path",
@@ -4476,6 +4605,9 @@
                 "operationId": "evidenceIndex",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "status",
                         "in": "query",
                         "description": "Optional filter. When present, only evidence in this state is returned.",
@@ -4567,6 +4699,11 @@
                 "summary": "Submit evidence for a skill",
                 "description": "Creates a new evidence record for the authenticated learner, linked to an active skill. The record is stored as `pending` until an administrator reviews it. \n\n**Evidence types.** `evidence_type` declares what the proof is and therefore which half of the payload is required: `github_repository`, `live_deployment` and `design_file` require `evidence_url` and refuse `evidence_file`; `document` requires `evidence_file` (pdf, jpg, jpeg, png, webp, max 10 MB) and refuses `evidence_url`. The unused half is rejected rather than ignored, so a 201 always means the proof was actually stored. \n\n**Legacy requests.** `evidence_type` is optional. Omitting it keeps the previous contract — at least one of `evidence_url` / `evidence_file` — and stores `evidence_type: null` (\"type not recorded\"), except that a lone file upload is recorded as `document`. \n\n**URL rules.** Only http/https, publicly reachable hosts (no loopback or private ranges). `github_repository` must be an https github.com URL with an `/{owner}/{repo}` path. \n\n**Duplicates.** The same learner + skill + evidence type + reference is rejected with 409. \n\n`source` is NOT the evidence type: it is the weighted skill-evaluation channel and stays `certificate` for every learner submission.",
                 "operationId": "evidenceStore",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -4712,6 +4849,9 @@
                 "operationId": "evidenceShow",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "id",
                         "in": "path",
                         "description": "Evidence record id.",
@@ -4796,6 +4936,9 @@
                 "description": "Marks an evidence record as `verified`, `rejected` or `revision` (the reviewer's \"request clarification\" outcome required by SRS SKL-05 / UC-03), records the reviewer and optional notes, recalculates the learner's skill level and confidence synchronously, and dispatches a queued intelligence recalculation for the learner. Only evidence still awaiting a decision (`pending` or `revision`) can be reviewed; a terminal record (`verified`, `rejected`, `expired`) is refused with `422 INVALID_EVIDENCE_TRANSITION` rather than silently rewritten (SRS BR-EVA-06).",
                 "operationId": "evidenceReview",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "id",
                         "in": "path",
@@ -4922,6 +5065,9 @@
                 "description": "Returns every career role a learner may currently choose: `status = approved` AND `is_active = true`. The two flags are independent — `status` is the review state of the role definition (draft / approved / retired), while `is_active` is whether the product offers the role right now. A role can be approved and still not offered (e.g. an out-of-MVP role), and an inactive role is never returned here even though it stays fully readable through `GET /v1/career-roles/{id}` and `GET /v1/career-roles/{id}/skills`. Since the MVP, a specialization no longer RESTRICTS the list: every active specialization returns the same set of roles, and `specialization_id` only changes the ORDER — the roles configured as closest to that specialization come first, in their configured order, and every other active role follows in a stable neutral order (`version` descending, then `id` descending). The \"Self-Learning / Free Track\" has no priority list and therefore returns the same set in the neutral order; omitting `specialization_id` produces exactly that neutral order too, so existing consumers keep their previous list. Ordering is applied before pagination and is total, so a role can never appear on two pages or be skipped. Each item carries a `skills_count`. The response echoes (or generates) a `request_id`, also returned in the `X-Request-ID` header.",
                 "operationId": "careerRolesIndex",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "specialization_id",
                         "in": "query",
@@ -5092,6 +5238,9 @@
                 "operationId": "careerRolesShow",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "id",
                         "in": "path",
                         "description": "Career role id.",
@@ -5192,6 +5341,9 @@
                 "operationId": "careerRolesSkills",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "id",
                         "in": "path",
                         "description": "Career role id.",
@@ -5290,6 +5442,11 @@
                 "summary": "List the career roles the caller has saved",
                 "description": "Returns the caller's saved career roles, most recently saved first. \n\n`data` is a **plain JSON array**, not a paginator, so the client can render it directly. Only roles that are still selectable (approved and active) are returned: a saved role that was deactivated later silently leaves the list while its saved row is kept, so it comes back if the role is reactivated. \n\nThe list is per account — one user never sees another user's saves.",
                 "operationId": "savedCareerRolesIndex",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Saved career roles retrieved.",
@@ -5402,6 +5559,9 @@
                 "operationId": "savedCareerRolesStore",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "id",
                         "in": "path",
                         "description": "Career role id.",
@@ -5506,6 +5666,9 @@
                 "operationId": "savedCareerRolesDestroy",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "id",
                         "in": "path",
                         "description": "Career role id.",
@@ -5605,6 +5768,9 @@
                 "description": "Returns the authenticated user's own notifications, newest first, paginated (20 per page). Every row is scoped to the caller's user_id, so a user can never read another user's feed. Requires an active account.",
                 "operationId": "notificationsIndex",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "category",
                         "in": "query",
@@ -5731,6 +5897,9 @@
                 "operationId": "notificationsUnreadCount",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "category",
                         "in": "query",
                         "description": "Count unread notifications in this category only.",
@@ -5811,6 +5980,11 @@
                 "summary": "Mark all of the caller's notifications as read",
                 "description": "Marks every unread notification belonging to the authenticated user as read, optionally limited to a single category. Returns how many rows were affected. Requires an active account.",
                 "operationId": "notificationsMarkAllAsRead",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -5899,6 +6073,11 @@
                 "summary": "List the caller's explicit notification preferences",
                 "description": "Returns the explicit preference rows for the authenticated user (rows only, not defaults — absence of a row means the category/channel is enabled). Ordered by category. Requires an active account.",
                 "operationId": "notificationsPreferences",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Notification preferences retrieved successfully.",
@@ -5981,6 +6160,11 @@
                 "summary": "Upsert a single notification preference",
                 "description": "Creates or updates the preference row for the given category/channel pair. Channels are constrained to the ones the system actually dispatches on. Requires an active account.",
                 "operationId": "notificationsUpdatePreference",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -6108,6 +6292,9 @@
                 "operationId": "notificationsMarkAsRead",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "notification",
                         "in": "path",
                         "description": "Notification id.",
@@ -6186,6 +6373,9 @@
                 "description": "Mark as read notifications read. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0064",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "notification",
                         "in": "path",
@@ -6272,6 +6462,9 @@
                 "description": "Disabled by default. When explicitly enabled, this bootstrap endpoint is gated by the ADMIN_SETUP_SECRET value supplied in the X-Internal-Secret header. This is NOT Sanctum authentication. The account is created active and email-verified, granted the `admin` role, and a bearer token is returned. Throttled to 5 requests per minute.",
                 "operationId": "setupCreateAdmin",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "X-Internal-Secret",
                         "in": "header",
@@ -6419,6 +6612,9 @@
                 "description": "Disabled by default. When explicitly enabled, this bootstrap endpoint is gated by the MENTOR_SETUP_SECRET value supplied in the X-Internal-Secret header. It is NOT Sanctum authentication. A missing email creates a new active, email-verified account; a `pending` account is activated; an `active` account is promoted. Soft-deleted / suspended / deleted accounts are rejected with 422. The user's ProfessionalProfile is set to type=mentor with verification_status=verified. If `password` is supplied it always replaces the existing one (admin password-reset path); when omitted, an existing password is left unchanged, while a newly created account gets a generated password echoed back once. Throttled to 10 requests per minute.",
                 "operationId": "setupCreateMentor",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "X-Internal-Secret",
                         "in": "header",
@@ -6611,6 +6807,9 @@
                 "operationId": "internalBaselineItems",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "X-Internal-Secret",
                         "in": "header",
                         "description": "Shared internal secret. Compared in constant time.",
@@ -6757,6 +6956,11 @@
                 "summary": "Get the authenticated organization admin's profile",
                 "description": "Returns the profile of the organization the caller actively administers. The organization used for the payload and the one that establishes admin rights are the same row: the caller must be an `admin` member (pivot `role_in_org`) whose membership status is `active`. A caller with no organization at all receives 403 \"This account is not linked to any organization.\"; a caller who is not an active admin of one receives 403 \"Only an organization admin can view this profile.\" Protected by auth:sanctum + account.active + organization.approved.",
                 "operationId": "organizationProfile",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Organization profile retrieved.",
@@ -6876,6 +7080,11 @@
                 "summary": "List students the mentor is permitted to see",
                 "description": "Returns every student profile the mentor is allowed to view. Visibility rules (enforced in the service): students with an active/pending connection to this mentor, students whose profile visibility is `public`, and students whose visibility is `organization_only` when they share an active organization membership with the mentor. No query filters are supported. Protected by auth:sanctum + account.active + mentor (verified ProfessionalProfile of type `mentor`).",
                 "operationId": "mentorStudents",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Permitted students retrieved.",
@@ -6985,6 +7194,9 @@
                 "description": "Returns the summary of a single student, provided the mentor is permitted to see them (active/pending connection, `public` visibility, or a shared active organization for `organization_only` profiles). Returns 403 (code STUDENT_NOT_VISIBLE) when the mentor is not permitted, and 422 (code STUDENT_PROFILE_NOT_FOUND) when the user has no student profile. Protected by auth:sanctum + account.active + mentor.",
                 "operationId": "mentorStudentSummary",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "student",
                         "in": "path",
@@ -7126,6 +7338,11 @@
                 "summary": "List the mentor's connections",
                 "description": "Returns the authenticated mentor's connections, newest first, paginated at 20 per page, with each connection's student profile and project eager-loaded. Protected by auth:sanctum + account.active + mentor.",
                 "operationId": "mentorConnections",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Connections retrieved.",
@@ -7211,6 +7428,11 @@
                 "summary": "Create a mentor-student connection",
                 "description": "Creates a connection between the authenticated mentor and a student, optionally scoped to a project. The connection is created with status `pending`. Only a verified mentor may create connections (403, code MENTOR_ONLY). When a `project_id` is supplied the project must exist (404, code PROJECT_NOT_FOUND) and pass availability (422, codes PROJECT_NOT_AVAILABLE / PROJECT_DEADLINE_PASSED / PROJECT_CAPACITY_REACHED) and eligibility (422, code PROJECT_ELIGIBILITY_FAILED) checks. Duplicate connections are rejected with 422 (code DUPLICATE_CONNECTION). Protected by auth:sanctum + account.active + mentor.",
                 "operationId": "mentorConnect",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -7323,6 +7545,9 @@
                 "description": "Accepts, disconnects or archives a connection. Setting the status to `disconnected` also records `disconnected_reason` and `disconnected_at`. The other party is notified for `active` and `disconnected` transitions. Returns 404 when the connection id does not exist. Protected by auth:sanctum + account.active + mentor.",
                 "operationId": "mentorUpdateConnection",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "connection",
                         "in": "path",
@@ -7440,6 +7665,11 @@
                 "summary": "Retrieve the authenticated learner profile",
                 "description": "Returns the learner's own StudentProfile. Returns 404 when no profile row exists for the account yet. Protected by auth:sanctum + account.active + role:learner.",
                 "operationId": "profileShow",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Profile retrieved.",
@@ -7521,6 +7751,11 @@
                 "summary": "Update the authenticated learner profile",
                 "description": "Partially updates the learner's profile. Every field uses 'sometimes', so a field that is omitted is left untouched; a field sent as null is treated as an explicit \"clear this field\". Changing primary_career_role_id closes the previous career-goal history entry, opens a new one and dispatches a skill-data-changed event for intelligence recalculation. Returns 404 when no profile exists yet. Protected by auth:sanctum + account.active + role:learner.",
                 "operationId": "profileUpdate",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -7715,6 +7950,11 @@
                 "summary": "Create or save the authenticated learner profile (upsert)",
                 "description": "Saves the learner's student profile (SRS PROF-01 / UC-02). A StudentProfile row is created at registration, so POST behaves as an upsert: it fills the existing row or creates one if missing. It never rejects an existing profile, so the client can always POST the full data. Returns 201 when a new row is created and 200 when an existing row is updated. The profile is always resolved from the authenticated user — there is no {user} route param. Protected by auth:sanctum + account.active + role:learner.",
                 "operationId": "profileStore",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -7910,6 +8150,11 @@
                 "summary": "List active universities",
                 "description": "Public reference data used to populate onboarding dropdowns (no authentication required). Returns every active university ordered by name, exposing only id and name.",
                 "operationId": "referenceUniversities",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Universities retrieved.",
@@ -7958,6 +8203,11 @@
                 "summary": "List active specializations",
                 "description": "Public reference data used to populate onboarding dropdowns (no authentication required). Returns every active specialization ordered by name, exposing only id and name.",
                 "operationId": "referenceSpecializations",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Specializations retrieved.",
@@ -8006,6 +8256,11 @@
                 "summary": "List countries",
                 "description": "Public reference data backing the onboarding country dropdown (no authentication required). Returns all countries ordered alphabetically by English name so the list is stable across locales.",
                 "operationId": "referenceCountries",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Countries retrieved.",
@@ -8067,6 +8322,9 @@
                 "description": "Dependent-select reference data (no authentication required). Returns only the active universities belonging to the given country, ordered by name, exposing id and name. The {country} segment is resolved by route-model binding; an unknown id yields a 404.",
                 "operationId": "referenceCountryUniversities",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "country",
                         "in": "path",
@@ -8136,6 +8394,11 @@
                 "summary": "Retrieve the skills taxonomy",
                 "description": "Returns all active skills with their taxonomy information (aliases, parent, children and related career roles). Protected by auth:sanctum + account.active.",
                 "operationId": "skillsTaxonomy",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Skills taxonomy retrieved.",
@@ -8193,6 +8456,9 @@
                 "description": "Returns learner skill rows. Non-admin callers always receive their own matrix; only an administrator may query another learner's matrix via learner_id. career_role_id filters to skills linked to that career role. Protected by auth:sanctum + account.active.",
                 "operationId": "skillsMatrixIndex",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "learner_id",
                         "in": "query",
@@ -8268,6 +8534,11 @@
                 "summary": "Assign or update a learner skill",
                 "description": "Creates or updates a learner skill row (matched on learner_id + skill_id). A non-admin caller may only write their own rows; attempting to write another learner's row returns 403. source_contributions is a structured object/array, not a JSON-encoded string. Protected by auth:sanctum + account.active.",
                 "operationId": "skillsMatrixStore",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -8419,6 +8690,9 @@
                 "operationId": "skillsMatrixUpdate",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "id",
                         "in": "path",
                         "description": "Learner skill row id.",
@@ -8554,6 +8828,9 @@
                 "operationId": "learnerSkillsDestroy",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "skill",
                         "in": "path",
                         "description": "skills.id — the skill to remove from the caller's own list.",
@@ -8669,6 +8946,9 @@
                 "description": "Returns the paginated catalog of projects the authenticated learner is authorized to see, applying the shared access and availability rules (only `open`, non-expired, non-confidentiality-blocked projects). The catalog is ordered by `created_at` descending, then `id` descending, so pagination is deterministic. A learner without a student profile receives 422. Protected by auth:sanctum + account.active + role:learner.",
                 "operationId": "projectsIndex",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "search",
                         "in": "query",
@@ -8892,6 +9172,11 @@
                 "summary": "Create a project (starts as a draft)",
                 "description": "Creates a project owned by the caller or by a named company representative. The project always starts as `draft`. Shape and ranges are validated here; who may create, which organization it belongs to and who owns it are decided by ProjectLifecycleService (platform admin, or a company_admin / university_admin of an approved company for company_sponsored projects). `organization_id` and `owner_id` are only honoured when a platform administrator creates a company_sponsored project on behalf of a company; otherwise they are ignored. Date ordering (end >= start, deadline <= start) is validated by the service against the final state. Protected by auth:sanctum + account.active.",
                 "operationId": "projectsStore",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -9208,6 +9493,9 @@
                 "operationId": "projectsShow",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "description": "Project id.",
@@ -9305,6 +9593,9 @@
                 "description": "Partially updates a project the caller manages. Every top-level field is optional, so an omitted field is left untouched; supplying a child set (required_skills, roles, eligibility_constraints) replaces it wholesale. Only a project in a draft or changes_requested state may be edited. `type`, `organization_id` and `owner_id` are only re-evaluated when the type actually changes. The `version` column is bumped only when a matching-relevant field changed. Authorization (owner or platform admin) is enforced by ProjectLifecycleService. Protected by auth:sanctum + account.active.",
                 "operationId": "projectsUpdate",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -9627,6 +9918,9 @@
                 "operationId": "projectsSubmit",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "description": "Project id.",
@@ -9747,6 +10041,9 @@
                 "operationId": "projectsOpen",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "description": "Project id.",
@@ -9866,6 +10163,9 @@
                 "description": "Moves a project from submitted to approved. The project becomes `approved`, not `active`, and is not opened automatically. An optional `reason` is recorded in the audit trail. The caller must be a platform administrator. Ownership is NOT a barrier: an administrator may approve a project they own. Protected by auth:sanctum + account.active + admin.",
                 "operationId": "projectsApprove",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -10004,6 +10304,9 @@
                 "description": "Moves a project from submitted to changes_requested. A `reason` is mandatory for this decision; when it is missing or blank the service returns 422 with code PROJECT_REASON_REQUIRED. The caller must be a platform administrator (ownership is not a barrier). Protected by auth:sanctum + account.active + admin.",
                 "operationId": "projectsRequestChanges",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -10145,6 +10448,9 @@
                 "operationId": "projectsReject",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "description": "Project id.",
@@ -10283,6 +10589,9 @@
                 "operationId": "projectMatch",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "description": "Project id.",
@@ -10401,6 +10710,11 @@
                 "summary": "Calculate career readiness for the authenticated learner",
                 "description": "Runs the composite readiness algorithm (skill match, practical experience, assessment reliability, profile completeness) for the learner's own student profile and persists a decision snapshot. When `career_role_id` is omitted the learner's target role is used. Requires the `learner` role.",
                 "operationId": "readinessCalculate",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -10495,6 +10809,9 @@
                 "description": "Returns the most recently stored readiness result for the learner's own student profile, optionally narrowed to a single career role. Returns 404 when the learner has no readiness result yet. Requires the `learner` role.",
                 "operationId": "readinessLatest",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "career_role_id",
                         "in": "query",
@@ -10591,6 +10908,11 @@
                 "summary": "Run the deterministic skill-match algorithm",
                 "description": "Scores a caller-supplied skill set against a career role using the `skill-match-v1` algorithm. The payload is a pure function input (no database access, no current date, no randomness). Duplicate `skill_id` values or a non-positive total importance weight are rejected. Requires the `learner` role.",
                 "operationId": "skillMatchStore",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -10892,6 +11214,11 @@
                 "summary": "Run the combined intelligence decision",
                 "description": "Produces one atomic decision combining skill gaps, readiness and a roadmap for the learner's own student profile, and persists a decision snapshot. When `career_role_id` is omitted the learner's target role is used. Returns 201 because a decision resource is created. Requires the `learner` role.",
                 "operationId": "intelligenceCalculate",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -10987,6 +11314,9 @@
                 "operationId": "intelligenceLatest",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "career_role_id",
                         "in": "query",
                         "description": "Only return the decision for this career role.",
@@ -11072,6 +11402,11 @@
                 "summary": "Start a baseline assessment",
                 "description": "Creates a new baseline assessment for the learner's own student profile against an approved career role, freezing the selected question set into an immutable snapshot. The questions are selected from the skills required by the chosen career role (career role -> required skills -> mapped questions), so different roles yield different questions. `specialization_id` is OPTIONAL: when supplied it must reference an existing specialization and the career role must actually belong to it, otherwise the request is rejected as a validation error (the mismatch is never silently accepted). The \"Self-Learning / Free Track\" specialization accepts any existing career role. Omitting it keeps the original `career_role_id`-only contract. Requires the `learner` role.",
                 "operationId": "baselineStart",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -11183,6 +11518,9 @@
                 "operationId": "baselineShow",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "assessment",
                         "in": "path",
                         "description": "Baseline assessment id.",
@@ -11265,6 +11603,9 @@
                 "description": "Persists partial progress and/or responses for one of the learner's own baseline assessments without completing it. Both fields are optional. Requires the `learner` role.",
                 "operationId": "baselineProgress",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "assessment",
                         "in": "path",
@@ -11399,6 +11740,9 @@
                 "description": "Submits the learner's answers for one of their own baseline assessments, completing it and computing the result. At least one response is required; each response must carry a `question_id` and an `answer`. Requires the `learner` role.",
                 "operationId": "baselineSubmit",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "assessment",
                         "in": "path",
@@ -11541,6 +11885,11 @@
                 "summary": "Ask the intelligent assistant about the learner's own stored decisions",
                 "description": "Sends a scoped question about the learner's own readiness, skill gaps, roadmap, next best action, project recommendation or project help. The `intent` must be one of the permitted scope values; anything else is rejected with `ASSISTANT_INTENT_NOT_ALLOWED`. The assistant reply is relayed but never persisted. Returns 201 because an interaction resource is created. Requires the `learner` role.",
                 "operationId": "assistantAsk",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -11753,6 +12102,9 @@
                 "operationId": "assistantReport",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "interaction",
                         "in": "path",
                         "description": "Assistant interaction id.",
@@ -11962,6 +12314,9 @@
                 "operationId": "recommendationsIndex",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "type",
                         "in": "query",
                         "description": "Sprint 6 recommendation tab. Omit for the legacy project response.",
@@ -12091,6 +12446,9 @@
                 "operationId": "recommendationsShowForProject",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "description": "Project id.",
@@ -12206,6 +12564,9 @@
                 "description": "Records save / hide / decline feedback for a recommendation the learner owns. The learner-facing event names map onto stored feedback_events.event_type values: `save` → `save`, `hide` → `hide`, `decline` → `reject`. Only the learner who owns the recommendation may submit feedback. No suppression window is applied — only the event is recorded.",
                 "operationId": "recommendationFeedbackStore",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "recommendation",
                         "in": "path",
@@ -12363,6 +12724,9 @@
                 "operationId": "applicationsIndexForProject",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "description": "Project id.",
@@ -12496,6 +12860,9 @@
                 "description": "Submits the authenticated learner's application to a project. The learner must have a student profile. Role / eligibility / capacity questions are answered by ApplicationService, not by validation, so `project_role_id` and `recommendation_id` are scoped through the project and the learner. Replaying the same `idempotency_key` returns the original application with 200 instead of creating a second one.",
                 "operationId": "applicationsStore",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -12654,6 +13021,9 @@
                 "operationId": "applicationsIndex",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "status",
                         "in": "query",
                         "description": "Filter by application status.",
@@ -12788,6 +13158,9 @@
                 "operationId": "applicationsWithdraw",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "application",
                         "in": "path",
                         "description": "Application id.",
@@ -12904,6 +13277,9 @@
                 "description": "Applies the project owner's decision to an application. `status` must be one of the transitions the Application model allows from the current state. The application must belong to the project in the URL. Project ownership is enforced in ApplicationService, so a non-owner receives 403.",
                 "operationId": "applicationsDecide",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -13044,6 +13420,11 @@
                 "summary": "Upload company profile logo",
                 "description": "Upload company profile logo. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0084",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -13146,6 +13527,11 @@
                 "summary": "Delete company profile logo",
                 "description": "Delete company profile logo. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0001",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -13222,6 +13608,9 @@
                 "description": "Revoke share link learner professional record share links. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0002",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "link",
                         "in": "path",
@@ -13311,6 +13700,11 @@
                 "summary": "Avatar profile avatar",
                 "description": "Avatar profile avatar. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0028",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -13360,6 +13754,11 @@
                 "summary": "Upload profile avatar",
                 "description": "Upload profile avatar. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0094",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -13451,6 +13850,11 @@
                 "summary": "Delete profile avatar",
                 "description": "Delete profile avatar. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0003",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -13516,6 +13920,9 @@
                 "description": "Delete projects team assignments. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0004",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -13601,6 +14008,9 @@
                 "operationId": "routeInventory0056",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "list",
                         "in": "path",
                         "required": true,
@@ -13674,6 +14084,9 @@
                 "description": "Destroy list talent lists. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0005",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "list",
                         "in": "path",
@@ -13766,6 +14179,9 @@
                 "description": "Update list talent lists. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0069",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "list",
                         "in": "path",
@@ -13871,6 +14287,9 @@
                 "operationId": "routeInventory0006",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "list",
                         "in": "path",
                         "required": true,
@@ -13973,6 +14392,9 @@
                 "operationId": "routeInventory0007",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "token",
                         "in": "path",
                         "required": true,
@@ -14037,6 +14459,9 @@
                 "description": "Exceptions admin evaluation exceptions. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0008",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "type",
                         "in": "query",
@@ -14114,6 +14539,11 @@
                 "summary": "Store exception admin evaluation exceptions",
                 "description": "Store exception admin evaluation exceptions. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0070",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -14229,6 +14659,9 @@
                 "operationId": "routeInventory0009",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "required": false,
@@ -14295,6 +14728,9 @@
                 "operationId": "routeInventory0010",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "required": false,
@@ -14357,6 +14793,11 @@
                 "summary": "Create admin learning resources",
                 "description": "Create admin learning resources. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0072",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -14467,6 +14908,9 @@
                 "operationId": "routeInventory0011",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "status",
                         "in": "query",
                         "required": false,
@@ -14545,6 +14989,11 @@
                 "summary": "List admin rubrics",
                 "description": "List admin rubrics. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0012",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -14613,6 +15062,11 @@
                 "summary": "Create admin rubrics",
                 "description": "Create admin rubrics. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0078",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -14738,6 +15192,9 @@
                 "operationId": "routeInventory0013",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "application",
                         "in": "path",
                         "required": true,
@@ -14812,6 +15269,11 @@
                 "summary": "Funnel company analytics funnel",
                 "description": "Funnel company analytics funnel. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0014",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -14879,6 +15341,11 @@
                 "summary": "Get company dashboard",
                 "description": "Get company dashboard. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0015",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Company dashboard summary.",
@@ -14943,6 +15410,9 @@
                 "description": "Download company profile documents. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0016",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "document",
                         "in": "path",
@@ -15014,6 +15484,9 @@
                 "description": "List company projects. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0017",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "career_role_id",
                         "in": "query",
@@ -15168,6 +15641,9 @@
                 "operationId": "routeInventory0018",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -15253,6 +15729,11 @@
                 "summary": "Tasks evaluations tasks",
                 "description": "Tasks evaluations tasks. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0019",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -15324,6 +15805,9 @@
                 "description": "Get evaluations. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0020",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "evaluation",
                         "in": "path",
@@ -15413,6 +15897,9 @@
                 "description": "Update evaluations. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0061",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "evaluation",
                         "in": "path",
@@ -15546,6 +16033,9 @@
                 "operationId": "routeInventory0021",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "evaluation",
                         "in": "path",
                         "required": true,
@@ -15633,6 +16123,9 @@
                 "description": "Create evaluations disputes. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0088",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "evaluation",
                         "in": "path",
@@ -15763,6 +16256,11 @@
                 "summary": "Mine learner disputes",
                 "description": "Mine learner disputes. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0022",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -15833,6 +16331,11 @@
                 "summary": "Results learner evaluations",
                 "description": "Results learner evaluations. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0023",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -15904,6 +16407,9 @@
                 "description": "List learner messages. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0024",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "per_page",
                         "in": "query",
@@ -15997,6 +16503,11 @@
                 "summary": "Get learner professional record",
                 "description": "Get learner professional record. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0025",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -16070,6 +16581,9 @@
                 "operationId": "routeInventory0026",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "format",
                         "in": "query",
                         "required": false,
@@ -16137,6 +16651,11 @@
                 "summary": "Share links learner professional record share links",
                 "description": "Share links learner professional record share links. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0027",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -16205,6 +16724,11 @@
                 "summary": "Create share link learner professional record share links",
                 "description": "Create share link learner professional record share links. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0091",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -16303,6 +16827,11 @@
                 "summary": "Get profile me",
                 "description": "Get profile me. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0029",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Learner profile.",
@@ -16364,6 +16893,11 @@
                 "summary": "Update profile me",
                 "description": "Update profile me. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0065",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -16497,6 +17031,11 @@
                 "summary": "Preferences profile me contact preferences",
                 "description": "Preferences profile me contact preferences. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0030",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -16551,6 +17090,11 @@
                 "summary": "Update preferences profile me contact preferences",
                 "description": "Update preferences profile me contact preferences. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0066",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -16639,6 +17183,11 @@
                 "summary": "Visibility profile me talent visibility",
                 "description": "Visibility profile me talent visibility. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0031",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -16693,6 +17242,11 @@
                 "summary": "Update visibility profile me talent visibility",
                 "description": "Update visibility profile me talent visibility. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0067",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -16792,6 +17346,9 @@
                 "operationId": "routeInventory0032",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -16881,6 +17438,9 @@
                 "description": "Index extensions projects extension requests. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0033",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -16972,6 +17532,9 @@
                 "operationId": "routeInventory0034",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -17059,6 +17622,9 @@
                 "description": "Store milestone projects milestones. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0096",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -17200,6 +17766,9 @@
                 "operationId": "routeInventory0035",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -17287,6 +17856,9 @@
                 "description": "Create projects self reflection. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0098",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -17410,6 +17982,9 @@
                 "operationId": "routeInventory0036",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -17513,6 +18088,9 @@
                 "description": "Create projects submissions. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0101",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -17644,6 +18222,9 @@
                 "operationId": "routeInventory0037",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -17731,6 +18312,9 @@
                 "operationId": "routeInventory0038",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -17817,6 +18401,9 @@
                 "operationId": "routeInventory0039",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "token",
                         "in": "path",
                         "required": true,
@@ -17879,6 +18466,9 @@
                 "description": "Returns hidden cards, including the learner's latest rating or null for each recommendation.",
                 "operationId": "routeInventory0040",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "per_page",
                         "in": "query",
@@ -17956,6 +18546,9 @@
                 "operationId": "routeInventory0041",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "per_page",
                         "in": "query",
                         "required": false,
@@ -18031,6 +18624,9 @@
                 "description": "Explanation recommendations explanation. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0042",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "recommendation",
                         "in": "path",
@@ -18143,6 +18739,9 @@
                 "operationId": "routeInventory0043",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "action",
                         "in": "path",
                         "required": true,
@@ -18224,6 +18823,11 @@
                 "summary": "List rubrics",
                 "description": "List rubrics. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0044",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -18292,6 +18896,9 @@
                 "description": "Get submissions. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0045",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "submission",
                         "in": "path",
@@ -18383,6 +18990,9 @@
                 "operationId": "routeInventory0046",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "submission",
                         "in": "path",
                         "required": true,
@@ -18453,6 +19063,9 @@
                 "description": "First pass submissions first pass check. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0047",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "submission",
                         "in": "path",
@@ -18544,6 +19157,9 @@
                 "operationId": "routeInventory0048",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "user",
                         "in": "path",
                         "required": true,
@@ -18615,6 +19231,9 @@
                 "operationId": "routeInventory0049",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "per_page",
                         "in": "query",
                         "required": false,
@@ -18685,6 +19304,11 @@
                 "summary": "Create support requests",
                 "description": "Create support requests. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0108",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -18781,6 +19405,9 @@
                 "operationId": "routeInventory0050",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "supportRequest",
                         "in": "path",
                         "required": true,
@@ -18856,6 +19483,9 @@
                 "description": "Index notes talent candidates notes. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0051",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "student",
                         "in": "path",
@@ -18956,6 +19586,9 @@
                 "description": "Store note talent candidates notes. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0111",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "student",
                         "in": "path",
@@ -19083,6 +19716,11 @@
                 "summary": "Funnel talent funnel",
                 "description": "Funnel talent funnel. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0052",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful response.",
@@ -19151,6 +19789,9 @@
                 "description": "List talent invitations me. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0053",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "per_page",
                         "in": "query",
@@ -19246,6 +19887,9 @@
                 "operationId": "routeInventory0054",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "invitation",
                         "in": "path",
                         "required": true,
@@ -19321,6 +19965,9 @@
                 "description": "Index lists talent lists. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0055",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "per_page",
                         "in": "query",
@@ -19402,6 +20049,11 @@
                 "summary": "Store list talent lists",
                 "description": "Store list talent lists. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0115",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -19491,6 +20143,9 @@
                 "operationId": "routeInventory0057",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "invitation",
                         "in": "path",
                         "required": true,
@@ -19578,6 +20233,9 @@
                 "operationId": "routeInventory0058",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "reference",
                         "in": "path",
                         "required": true,
@@ -19639,6 +20297,9 @@
                 "description": "Update admin rubric versions. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0059",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "rubric",
                         "in": "path",
@@ -19777,6 +20438,11 @@
                 "summary": "Update me auth me",
                 "description": "Update me auth me. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0060",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -19877,6 +20543,9 @@
                 "description": "Decide extension extension requests. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0062",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "extension",
                         "in": "path",
@@ -20001,6 +20670,9 @@
                 "description": "Update milestone milestones. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0063",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "milestone",
                         "in": "path",
@@ -20142,6 +20814,9 @@
                 "operationId": "routeInventory0068",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "action",
                         "in": "path",
                         "required": true,
@@ -20248,6 +20923,9 @@
                 "description": "Review admin learning activities review. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0071",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "activity",
                         "in": "path",
@@ -20357,6 +21035,9 @@
                 "operationId": "routeInventory0073",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "resource",
                         "in": "path",
                         "required": true,
@@ -20461,6 +21142,9 @@
                 "operationId": "routeInventory0074",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "resource",
                         "in": "path",
                         "required": true,
@@ -20546,6 +21230,9 @@
                 "description": "Decide admin moderation cases decide. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0075",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "case",
                         "in": "path",
@@ -20684,6 +21371,9 @@
                 "operationId": "routeInventory0076",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "rubric",
                         "in": "path",
                         "required": true,
@@ -20802,6 +21492,9 @@
                 "description": "Publish admin rubric versions publish. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0077",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "rubric",
                         "in": "path",
@@ -20925,6 +21618,9 @@
                 "operationId": "routeInventory0079",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "rubric",
                         "in": "path",
                         "required": true,
@@ -21025,6 +21721,9 @@
                 "description": "Decide for application applications decision. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0080",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "application",
                         "in": "path",
@@ -21131,6 +21830,11 @@
                 "summary": "Change password auth change password",
                 "description": "Change password auth change password. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0081",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -21231,6 +21935,11 @@
                 "summary": "Check email auth check email",
                 "description": "Check email auth check email. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0082",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -21305,6 +22014,11 @@
                 "summary": "Upload document company profile documents",
                 "description": "Upload document company profile documents. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0083",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -21418,6 +22132,11 @@
                 "summary": "Create evaluations",
                 "description": "Create evaluations. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0085",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -21521,6 +22240,9 @@
                 "description": "Conflict evaluations conflict. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0086",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "evaluation",
                         "in": "path",
@@ -21641,6 +22363,9 @@
                 "operationId": "routeInventory0087",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "evaluation",
                         "in": "path",
                         "required": true,
@@ -21760,6 +22485,9 @@
                 "operationId": "routeInventory0089",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "evaluation",
                         "in": "path",
                         "required": true,
@@ -21860,6 +22588,9 @@
                 "description": "Verification professional record items verification. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0090",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "item",
                         "in": "path",
@@ -21976,6 +22707,9 @@
                 "description": "Store extension milestones extension requests. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0092",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "milestone",
                         "in": "path",
@@ -22099,6 +22833,9 @@
                 "operationId": "routeInventory0093",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "organization",
                         "in": "path",
                         "required": true,
@@ -22207,6 +22944,9 @@
                 "description": "Duplicate projects clone. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0095",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -22320,6 +23060,9 @@
                 "description": "Reorder milestones projects milestones reorder. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0097",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -22443,6 +23186,9 @@
                 "operationId": "routeInventory0099",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -22543,6 +23289,9 @@
                 "operationId": "routeInventory0100",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -22628,6 +23377,9 @@
                 "description": "Create projects team assignments. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0102",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "project",
                         "in": "path",
@@ -22740,6 +23492,9 @@
                 "operationId": "routeInventory0103",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -22851,6 +23606,9 @@
                 "operationId": "routeInventory0104",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "project",
                         "in": "path",
                         "required": true,
@@ -22957,6 +23715,9 @@
                 "description": "A rating event requires an integer from 1 to 5 and returns the recorded value in data.rating.",
                 "operationId": "routeInventory0105",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "recommendation",
                         "in": "path",
@@ -23107,6 +23868,9 @@
                 "operationId": "routeInventory0106",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "recommendation",
                         "in": "path",
                         "required": true,
@@ -23229,6 +23993,9 @@
                 "operationId": "routeInventory0107",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "action",
                         "in": "path",
                         "required": true,
@@ -23340,6 +24107,9 @@
                 "operationId": "routeInventory0109",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "supportRequest",
                         "in": "path",
                         "required": true,
@@ -23443,6 +24213,9 @@
                 "description": "Store contact talent candidates contact. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0110",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "student",
                         "in": "path",
@@ -23579,6 +24352,11 @@
                 "summary": "Compare talent compare",
                 "description": "Compare talent compare. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0112",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -23678,6 +24456,11 @@
                 "summary": "Store contact all talent contact all",
                 "description": "Store contact all talent contact all. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0113",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -23777,6 +24560,9 @@
                 "description": "Respond talent invitations response. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0114",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "invitation",
                         "in": "path",
@@ -23881,6 +24667,9 @@
                 "description": "Store list candidate talent lists candidates. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0116",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "list",
                         "in": "path",
@@ -24015,6 +24804,9 @@
                 "operationId": "routeInventory0117",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
+                    {
                         "name": "invitation",
                         "in": "path",
                         "required": true,
@@ -24127,6 +24919,11 @@
                 "summary": "Update visibility learner professional record visibility",
                 "description": "Update visibility learner professional record visibility. The response schema below shows the fields returned on success.",
                 "operationId": "routeInventory0118",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -24231,6 +25028,9 @@
                 "description": "Returns active students with current company-visible consent and the profile section enabled. Public profiles are discoverable; organization-only profiles require active shared organization membership. Hidden sections are omitted. Without `project_id`, sort by latest permitted readiness (default) or profile recency. With an owned active `project_id`, the intelligence service ranks permitted verified evidence against that job before pagination; `sort` is ignored in this mode. Protected by auth:sanctum, active account, approved organization, and company-admin role.",
                 "operationId": "talentDiscoveryIndex",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "search",
                         "in": "query",
@@ -24533,6 +25333,11 @@
                 "summary": "List the filter values usable on the talent list",
                 "description": "Returns the values the list endpoint accepts, so a client never has to hardcode them. This exists because a company admin cannot read `GET /v1/career-roles` (all three of its routes are `role:learner`), so the `career_role` slugs would otherwise be unreachable without guessing. `career_roles` is deliberately NOT the whole taxonomy: it is the set that can actually return a result for THIS caller, derived from the same permitted-student query as the list. A dropdown built from the full table would offer options that always come back empty. Protected by auth:sanctum + account.active + organization.approved + role:company_admin.",
                 "operationId": "talentDiscoveryFilters",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Filter values retrieved. `career_roles` may be empty.",
@@ -24639,6 +25444,9 @@
                 "description": "Returns the identity block plus the three tabs the UI draws (skills, projects, evaluation). The SAME visibility rules as the list are applied here — never weaker — so a caller cannot reach a student by guessing an id the list would not have shown them. ⚠️ A student the caller may not see is answered with **404, never 403**: a 403 would confirm that the id exists and turn this route into a membership oracle. The same 404 covers an unknown id, a private profile, a student who did not consent, and another tenant. The student email address is not part of this contract on purpose, and neither is the evaluator identity, the per-dimension comments, nor `moderation_reason` — that is internal review material. Protected by auth:sanctum + account.active + organization.approved + role:company_admin.",
                 "operationId": "talentDiscoveryShow",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    },
                     {
                         "name": "student",
                         "in": "path",
@@ -24959,6 +25767,22 @@
                     "rating_options"
                 ],
                 "properties": {
+                    "title_ar": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "reason_ar": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "limiting_factors_ar": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
                     "id": {
                         "type": "integer",
                         "example": 30
@@ -25285,6 +26109,16 @@
                 "title": "Notification",
                 "description": "An in-app notification (App\\Http\\Resources\\NotificationResource).",
                 "properties": {
+                    "title_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "body_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
                     "id": {
                         "type": "integer"
                     },
@@ -25771,6 +26605,12 @@
             "BaselineAssessment": {
                 "title": "BaselineAssessment",
                 "properties": {
+                    "questions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AssessmentQuestion"
+                        }
+                    },
                     "id": {
                         "type": "integer"
                     },
@@ -25836,10 +26676,86 @@
                 },
                 "type": "object"
             },
+            "AssessmentOption": {
+                "required": [
+                    "value",
+                    "label",
+                    "label_ar"
+                ],
+                "properties": {
+                    "value": {
+                        "description": "Immutable snapshot option. Submit this exact string as answer, in every language.",
+                        "type": "string"
+                    },
+                    "label": {
+                        "description": "Original English display text.",
+                        "type": "string"
+                    },
+                    "label_ar": {
+                        "description": "Arabic display text, or null for unknown or changed snapshots. Never submit this label.",
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "AssessmentQuestion": {
+                "properties": {
+                    "item_id": {
+                        "type": "string"
+                    },
+                    "item_type": {
+                        "type": "string"
+                    },
+                    "question_text": {
+                        "type": "string"
+                    },
+                    "question_text_ar": {
+                        "description": "Optional matching snapshot translation. Returned in both locales when known.",
+                        "type": "string"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AssessmentOption"
+                        }
+                    },
+                    "options_original": {
+                        "description": "Original strings in the same order, for clients migrating from the previous contract.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "options_ar": {
+                        "description": "Optional translated labels in the same frozen order.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "Project": {
                 "title": "Project",
                 "description": "A project as serialised by App\\Http\\Resources\\ProjectResource. `eligibility` / `capacity_state` are attached by the controller only on the details endpoint.",
                 "properties": {
+                    "title_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "objectives_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
                     "id": {
                         "type": "integer",
                         "example": 55
@@ -26327,6 +27243,16 @@
                 "title": "Skill",
                 "description": "A skill from the taxonomy (skills table, with aliases/parent/children/career roles eager-loaded).",
                 "properties": {
+                    "name_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "category_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
                     "id": {
                         "type": "integer",
                         "example": 15
@@ -26557,6 +27483,21 @@
                 "title": "CareerRole",
                 "description": "A career role definition. `status` is the review state of the definition (draft / approved / retired). Whether the role is OFFERED to learners is a separate, internal flag (`career_roles.is_active`, not serialised): a role appears in the list endpoints only when it is `approved` AND active, while a single-role read keeps working for an inactive role so existing selections stay readable. Activation is independent of approval — a role can be approved and still be outside the current product scope.",
                 "properties": {
+                    "title_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description_ar": {
+                        "description": "Optional Arabic display translation. Preserve the original value.",
+                        "type": "string",
+                        "nullable": true
+                    },
                     "id": {
                         "type": "integer",
                         "example": 3
@@ -26961,6 +27902,18 @@
                     }
                 },
                 "type": "object"
+            }
+        },
+        "parameters": {
+            "AcceptLanguage": {
+                "name": "Accept-Language",
+                "in": "header",
+                "description": "Display language. Supports ar and en, regional tags and quality weights. Responses send Content-Language and Vary: Accept-Language. Public endpoints default to en. Authenticated endpoints without the header may use the user locale. Original IDs and assessment answer values never change.",
+                "required": false,
+                "schema": {
+                    "type": "string",
+                    "example": "ar"
+                }
             }
         },
         "securitySchemes": {

@@ -20,6 +20,7 @@ class TalentDiscoveryEndpoints
             .'account, approved organization, and company-admin role.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'search',
                 in: 'query',
@@ -160,6 +161,7 @@ class TalentDiscoveryEndpoints
     #[OA\Get(
         path: '/v1/talent/filters',
         operationId: 'talentDiscoveryFilters',
+        parameters: [new OA\Parameter(ref: '#/components/parameters/AcceptLanguage')],
         tags: ['Talent Discovery'],
         summary: 'List the filter values usable on the talent list',
         description: 'Returns the values the list endpoint accepts, so a client never has to hardcode them. '
@@ -236,6 +238,7 @@ class TalentDiscoveryEndpoints
             .'role:company_admin.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(
                 name: 'student',
                 in: 'path',

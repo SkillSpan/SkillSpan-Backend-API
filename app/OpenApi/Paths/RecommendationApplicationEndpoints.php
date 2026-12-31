@@ -9,6 +9,9 @@ use OpenApi\Attributes as OA;
     description: 'A Sprint 6 recommendation card returned by the typed, saved and hidden lists.',
     required: ['id', 'type', 'rating', 'rating_options'],
     properties: [
+        new OA\Property(property: 'title_ar', type: 'string', nullable: true),
+        new OA\Property(property: 'reason_ar', type: 'array', items: new OA\Items(type: 'string')),
+        new OA\Property(property: 'limiting_factors_ar', type: 'array', items: new OA\Items(type: 'string')),
         new OA\Property(property: 'id', type: 'integer', example: 30),
         new OA\Property(property: 'item_id', type: 'integer', example: 1),
         new OA\Property(property: 'type', type: 'string', enum: ['project', 'resource', 'assessment', 'role']),
@@ -36,6 +39,7 @@ class RecommendationApplicationEndpoints
             .'latest recorded rating (1 to 5) or null if they have not rated that recommendation.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'type', in: 'query', required: false, description: 'Sprint 6 recommendation tab. Omit for the legacy project response.', schema: new OA\Schema(type: 'string', enum: ['project', 'resource', 'assessment', 'role'])),
             new OA\Parameter(name: 'page', in: 'query', required: false, description: 'Page number.', schema: new OA\Schema(type: 'integer', minimum: 1, example: 1)),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, description: 'Page size (default 15, clamped to 100).', schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100, example: 15)),
@@ -81,6 +85,7 @@ class RecommendationApplicationEndpoints
             .'recommendation both answer 404 so the endpoint cannot be used to probe projects.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, description: 'Project id.', schema: new OA\Schema(type: 'integer', example: 128)),
         ],
         responses: [
@@ -125,6 +130,7 @@ class RecommendationApplicationEndpoints
             .'is recorded.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'recommendation', in: 'path', required: true, description: 'Recommendation id.', schema: new OA\Schema(type: 'integer', example: 5012)),
         ],
         requestBody: new OA\RequestBody(
@@ -180,6 +186,7 @@ class RecommendationApplicationEndpoints
             .'the original application with 200 instead of creating a second one.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, description: 'Project id.', schema: new OA\Schema(type: 'integer', example: 128)),
         ],
         requestBody: new OA\RequestBody(
@@ -234,6 +241,7 @@ class RecommendationApplicationEndpoints
             .'status. Paginated: `per_page` defaults to 15 and is clamped to 100.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'status', in: 'query', required: false, description: 'Filter by application status.', schema: new OA\Schema(type: 'string', enum: ['submitted', 'shortlisted', 'accepted', 'rejected', 'waitlisted', 'withdrawn'], example: 'submitted')),
             new OA\Parameter(name: 'page', in: 'query', required: false, description: 'Page number.', schema: new OA\Schema(type: 'integer', minimum: 1, example: 1)),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, description: 'Page size (default 15, clamped to 100).', schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100, example: 15)),
@@ -277,6 +285,7 @@ class RecommendationApplicationEndpoints
             .'stored with the withdrawal.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'application', in: 'path', required: true, description: 'Application id.', schema: new OA\Schema(type: 'integer', example: 3320)),
         ],
         requestBody: new OA\RequestBody(
@@ -319,6 +328,7 @@ class RecommendationApplicationEndpoints
             .'and is clamped to 100.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, description: 'Project id.', schema: new OA\Schema(type: 'integer', example: 128)),
             new OA\Parameter(name: 'page', in: 'query', required: false, description: 'Page number.', schema: new OA\Schema(type: 'integer', minimum: 1, example: 1)),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, description: 'Page size (default 15, clamped to 100).', schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100, example: 15)),
@@ -364,6 +374,7 @@ class RecommendationApplicationEndpoints
             .'ApplicationService, so a non-owner receives 403.',
         security: [['cookieAuth' => []], ['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/AcceptLanguage'),
             new OA\Parameter(name: 'project', in: 'path', required: true, description: 'Project id.', schema: new OA\Schema(type: 'integer', example: 128)),
             new OA\Parameter(name: 'application', in: 'path', required: true, description: 'Application id.', schema: new OA\Schema(type: 'integer', example: 3320)),
         ],
