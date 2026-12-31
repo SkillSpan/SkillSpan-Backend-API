@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Http\Resources\RecommendationResource;
 use App\Http\Resources\SupportMessageResource;
 use App\Models\CareerRole;
+use App\Models\LearningResource;
+use App\Models\Project;
 use App\Models\Recommendation;
 use App\Models\Role;
 use App\Models\Skill;
@@ -12,11 +14,13 @@ use App\Models\Specialization;
 use App\Models\SupportMessage;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Projects\ProjectAccessService;
 use App\Services\Support\SupportRequestService;
 use App\Support\ArabicCatalog;
 use App\Support\ArabicMatching;
 use App\Support\ArabicNotification;
 use Database\Seeders\CareerRoleDescriptionSeeder;
+use Database\Seeders\LocalizationDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -211,6 +215,37 @@ class ArabicApiTest extends TestCase
         $this->seed(CareerRoleDescriptionSeeder::class);
         $this->assertSame($description, $missing->fresh()->description);
         $this->assertSame('Authored text', $authored->fresh()->description);
+    }
+
+    public function test_demo_data_is_private_and_reuses_an_approved_learning_resource(): void
+    {
+        $learnerRole = Role::create(['name' => 'Learner', 'slug' => 'learner']);
+        $outside = User::forceCreate(['name' => 'Outside', 'email' => 'outside@example.test', 'password' => 'secret', 'status' => 'active', 'email_verified_at' => now()]);
+        $outside->roles()->attach($learnerRole);
+        CareerRole::forceCreate(['title' => 'Mobile Developer', 'slug' => 'mobile-developer', 'version' => 1, 'status' => 'approved', 'is_active' => true]);
+        $skill = Skill::forceCreate(['name' => 'Statistics', 'slug' => 'statistics', 'status' => 'active']);
+        $resource = LearningResource::forceCreate(['title' => 'Approved material', 'title_ar' => 'مادة معتمدة',
+            'url' => 'https://example.org/approved', 'provider' => 'Fixture', 'skill_id' => $skill->id,
+            'cost' => 0, 'level' => 1, 'language' => 'en', 'prerequisites' => 'None',
+            'status' => 'active', 'approved_by' => $outside->id, 'approved_at' => now(), 'validated_at' => now()]);
+        $manifest = (new LocalizationDemoSeeder)->createDemo('random-test-password-123456789', $resource->id);
+        $demo = User::findOrFail($manifest['user_id']);
+        $this->assertSame(['learner'], $demo->roles->pluck('slug')->all());
+        $this->assertSame(1, LearningResource::count());
+        Sanctum::actingAs($demo);
+        $this->getJson('/api/v1/projects/'.$manifest['project_id'], ['Accept-Language' => 'ar'])->assertOk()
+            ->assertJsonPath('data.title_ar', 'مشروع تجريبي لفحص الترجمة');
+        $this->getJson('/api/v1/roadmap-actions/'.$manifest['roadmap_action_id'].'/resources', ['Accept-Language' => 'ar'])
+            ->assertOk()->assertJsonPath('data.resources.0.title_ar', 'مادة معتمدة');
+        $this->assertTrue(app(ProjectAccessService::class)->canAccessId($manifest['project_id'], $demo));
+        $this->assertFalse(app(ProjectAccessService::class)->canAccessId($manifest['project_id'], $outside));
+        try {
+            (new LocalizationDemoSeeder)->createDemo('new-password-123456789000', $resource->id);
+            $this->fail('An existing demo account must not be overwritten.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('already exists', $e->getMessage());
+        }
+        $this->assertSame(1, Project::count());
     }
 
     public function test_catalog_preserves_machine_values_and_dotted_names(): void
